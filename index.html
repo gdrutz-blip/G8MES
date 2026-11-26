@@ -227,6 +227,17 @@ body[data-mode="hues"] .app { max-width: 1500px; }
 .wsteal { display: grid; gap: 10px; text-align: center; }
 .wsteal p { margin: 0; font-size: 1.3rem; font-weight: 700; }
 .wsteal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"] .adj { display: flex; }
+.bidin2 { width: 84px; background: var(--bg); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-weight: 800; font-size: 1.4rem; text-align: center; }
+.giver { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.jclues { width: 100%; max-width: 860px; display: grid; gap: 10px; }
+.jrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
+.jrow input { flex: 1 1 220px; min-width: 0; background: var(--bg); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit; font-size: 1.1rem; }
+.jlist { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.jchip { font-family: var(--display); font-weight: 700; font-size: 1.3rem; padding: 6px 16px; border-radius: 999px; border: 2px solid var(--text); background: var(--bg); }
+.jchip.x { text-decoration: line-through; opacity: .45; border-color: var(--line); }
+.jlist.big .jchip { font-size: clamp(1.8rem, 5vw, 3.4rem); padding: 8px 24px; cursor: default; }
+.actions kbd { display: none; }
 .link { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .link.sure { color: var(--danger); }
 
@@ -280,7 +291,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     </section>
 
     <section class="card">
-      <h2>1 · Pick a game</h2>
+      <h2>Pick a game</h2>
       <nav class="modegrid" aria-label="Game">
         <button class="mode" data-mode="potato" aria-pressed="true">Catchphrase<small>Secret timer, pass it on</small></button>
         <button class="mode" data-mode="catch" aria-pressed="false">Word Generator<small>One word at a time</small></button>
@@ -296,8 +307,34 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       <p class="note" id="modeblurb"></p>
     </section>
 
-    <section class="card">
-      <h2>2 · Teams</h2>
+    <section class="card" id="optcard" hidden>
+      <h2>Options</h2>
+      <div class="seg" id="simplerow" role="group" aria-label="Word generator style" hidden>
+        <span class="lbl">Show</span>
+        <button type="button" data-simple="0" aria-pressed="true">Teams, scores and timer</button>
+        <button type="button" data-simple="1" aria-pressed="false">Just the words</button>
+      </div>
+      <div class="seg" id="relayrow" role="group" aria-label="Pictionary style" hidden>
+        <span class="lbl">Style</span>
+        <button type="button" data-relay="0" aria-pressed="true">Team turns</button>
+        <button type="button" data-relay="1" aria-pressed="false">Relay (one word for every team)</button>
+      </div>
+      <div class="seg" id="cooprow" role="group" aria-label="Play as" hidden>
+        <span class="lbl">Play as</span>
+        <button type="button" data-coop="0" aria-pressed="true">Teams</button>
+        <button type="button" data-coop="1" aria-pressed="false">One team, everyone together</button>
+      </div>
+      <div class="seg" id="stealrow" role="group" aria-label="Steal rule" hidden>
+        <span class="lbl">Steal</span>
+        <button type="button" data-steal="1" aria-pressed="true">On</button>
+        <button type="button" data-steal="0" aria-pressed="false">Off</button>
+      </div>
+      <p class="note" id="optnote"></p>
+    </section>
+
+    <section class="card" id="teamscard">
+      <h2>Teams</h2>
+      <div id="teamsbody">
       <div class="seg teamsel" id="teamsel" role="group" aria-label="Number of teams">
         <span class="lbl">How many</span>
         <button type="button" data-n="2" aria-pressed="true">2</button>
@@ -308,11 +345,12 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       <div class="trow" id="trow1"><input id="name1" type="text" maxlength="14" placeholder="Team 2" aria-label="Team 2 name" autocomplete="off"><input type="color" id="c1" value="#41c7e8" aria-label="Team 2 colour"><span class="rs" id="rs1"></span></div>
       <div class="trow" id="trow2"><input id="name2" type="text" maxlength="14" placeholder="Team 3" aria-label="Team 3 name" autocomplete="off"><input type="color" id="c2" value="#7be495" aria-label="Team 3 colour"><span class="rs" id="rs2"></span></div>
       <div class="trow" id="trow3"><input id="name3" type="text" maxlength="14" placeholder="Team 4" aria-label="Team 4 name" autocomplete="off"><input type="color" id="c3" value="#ff7eb6" aria-label="Team 4 colour"><span class="rs" id="rs3"></span></div>
+      </div>
       <div><button class="link" type="button" data-reset="1">Reset scores</button></div>
     </section>
 
     <section class="card" id="wordscard">
-      <h2>3 · Words</h2>
+      <h2>Words</h2>
       <div class="filters">
         <div class="seg level" id="level" role="group" aria-label="Difficulty">
           <span class="lbl">Difficulty</span>
@@ -325,9 +363,10 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     </section>
 
     <section class="card" id="timercard">
-      <h2>4 · Timer</h2>
+      <h2>Timer</h2>
       <div class="seg" id="seg" role="group" aria-label="Turn length">
         <span class="lbl">Turn length</span>
+        <button type="button" data-len="0" aria-pressed="false">Off</button>
         <button type="button" data-len="30" aria-pressed="false">30s</button>
         <button type="button" data-len="45" aria-pressed="false">45s</button>
         <button type="button" data-len="60" aria-pressed="true">60s</button>
@@ -344,16 +383,6 @@ body[data-mode="hues"] .app { max-width: 1500px; }
         <span class="lbl">Words to start (the bid)</span>
         <input type="number" id="bidin" min="1" max="99" value="25" inputmode="numeric" aria-label="Starting number of words">
       </div>
-    </section>
-
-    <section class="card" id="optcard" hidden>
-      <h2>4 · Options</h2>
-      <div class="seg" id="stealrow" role="group" aria-label="Steal rule">
-        <span class="lbl">Steal (other team guesses left or right)</span>
-        <button type="button" data-steal="1" aria-pressed="true">On</button>
-        <button type="button" data-steal="0" aria-pressed="false">Off</button>
-      </div>
-      <p class="note">Scoring: bullseye 4, close 3, near 2. With steal on, the next team gets 1 point for calling left or right correctly.</p>
     </section>
 
     <button class="primary big" id="startgame" type="button">Start game</button>
@@ -393,6 +422,14 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       <button class="fivesec" id="fsbtn" type="button" data-state="idle" hidden aria-live="polite"><span class="num" id="fsnum">5</span><span class="lab" id="fslab">Tap to start</span></button>
       <p class="hint" id="hint" hidden></p>
       <button class="ghost peek" id="peekbtn" type="button" hidden>Hold to peek</button>
+      <div class="jclues" id="jclues" hidden>
+        <div class="jrow" id="jinrow">
+          <input id="jin" type="text" maxlength="30" placeholder="Type a clue word and press Enter" aria-label="Clue word" autocomplete="off">
+          <button class="ghost" id="jadd" type="button">Add</button>
+        </div>
+        <div class="jlist" id="jlist"></div>
+        <div class="jrow"><button class="ghost" id="jshow" type="button">Show clues to the guesser</button></div>
+      </div>
       <div class="taboo" id="taboo" hidden>
         <span class="label">Don't say</span>
         <ul id="tlist"></ul>
@@ -449,9 +486,12 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       <div class="bid">
         <span class="note">Bid</span>
         <button class="step" id="bidminus" type="button" aria-label="Lower the bid">−</button>
-        <span class="bidnum" id="bidnum">25</span>
+        <input class="bidin2" type="number" id="bidin2" min="1" max="99" inputmode="numeric" aria-label="Bid: number of clue words">
         <button class="step" id="bidplus" type="button" aria-label="Raise the bid">+</button>
+        <span class="note">Giving the clues:</span>
+        <span class="giver" id="giver"></span>
         <button class="ghost" id="bres" type="button">Reset count</button>
+        <button class="primary" id="fstart" type="button">Start timer</button>
       </div>
     </section>
 
@@ -487,10 +527,11 @@ body[data-mode="hues"] .app { max-width: 1500px; }
 
   var MODES = { potato: "Catchphrase", catch: "Word Generator", five: "25 Words", taboo: "Taboo", pic: "Pictionary", char: "Charades", rule: "5 Second Rule", just: "Just One", hues: "Hues and Clues", wave: "Wavelength" };
   var NOTIMER = { rule: 1, just: 1, hues: 1, wave: 1 };
+  var COOPMODES = { just: 1, hues: 1, wave: 1 };
   var HINTS = {
     potato: "Describe the word without saying it. Get it right to pass it on. Whoever is up when the buzzer goes loses the round.",
     catch: "Describe it. Don't say the word.",
-    five: "Get your team to say all five words in as few words as your bid. The counter tracks how many are left.",
+    five: "Teams see the five words and bid how few clue words they need. The lower bidder gives the clues. If their class guesses all five, they score. If not, the other team scores.",
     taboo: "Describe it without saying the word or any of the listed words.",
     pic: "Draw it. No letters, numbers or talking.",
     char: "Act it out. No talking.",
@@ -505,7 +546,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   var S = {
     mode: "potato", filter: "All", level: "b", deck: [], pos: 0, cur: null, five: [], held: false, pstate: "ready", fuse: "60-120",
     teams: [{ name: "8A", score: 0 }, { name: "8B", score: 0 }, { name: "", score: 0 }, { name: "", score: 0 }],
-    nteams: 2, active: 0, view: "setup", bid: 25, words: 25, peek: false, steal: true,
+    nteams: 2, active: 0, view: "setup", bid: 25, words: 25, peek: false, steal: true, coop: false, simple: false, relay: false, coopScore: 0, fphase: "hidden", fmsg: "",
     len: 60, left: 60, running: false, endAt: 0, sound: true, timerId: null,
     theme: "midnight", custom: [null, null, null, null],
     lists: [], listsUpdated: 0, editing: null
@@ -535,13 +576,17 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       }
       if (d.nteams >= 2 && d.nteams <= MAXTEAMS) S.nteams = d.nteams;
       if (d.active >= 0 && d.active < S.nteams) S.active = d.active;
-      if ([30, 45, 60, 90].indexOf(d.len) > -1) { S.len = d.len; S.left = d.len; }
+      if ([0, 30, 45, 60, 90].indexOf(d.len) > -1) { S.len = d.len; S.left = d.len; }
       if (MODES[d.mode]) S.mode = d.mode;
       if (["s", "t", "b"].indexOf(d.level) > -1) S.level = d.level;
       if (["30-60", "60-120", "90-180"].indexOf(d.fuse) > -1) S.fuse = d.fuse;
       if (typeof d.sound === "boolean") S.sound = d.sound;
       if (d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.words = S.bid; }
       if (typeof d.steal === "boolean") S.steal = d.steal;
+      if (typeof d.coop === "boolean") S.coop = d.coop;
+      if (typeof d.simple === "boolean") S.simple = d.simple;
+      if (typeof d.relay === "boolean") S.relay = d.relay;
+      S.coopScore = Number(d.coopScore) || 0;
       if (d.theme && themeOf(d.theme).id === d.theme) S.theme = d.theme;
       if (d.custom && d.custom.length) d.custom.slice(0, MAXTEAMS).forEach(function (c, i) { S.custom[i] = isHex(c) ? c : null; });
       S.lists = cleanLists(d.lists);
@@ -552,7 +597,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     try {
       localStorage.setItem(SAVE, JSON.stringify({
         teams: S.teams, nteams: S.nteams, active: S.active, len: S.len, mode: S.mode, level: S.level,
-        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse, bid: S.bid, steal: S.steal
+        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse, bid: S.bid, steal: S.steal, coop: S.coop, simple: S.simple, relay: S.relay, coopScore: S.coopScore
       }));
     } catch (e) { /* ignore */ }
   }
@@ -746,6 +791,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   function next() {
     fsStop();
     S.peek = false;
+    J.clues = []; J.show = false;
     if (S.mode === "hues") { newHues(); renderStage(false); renderFoot(); return; }
     if (S.mode === "five") {
       S.words = S.bid;
@@ -762,7 +808,15 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   /* ---------- rendering ---------- */
   function levelName(l) { return l === "s" ? "Simple" : "Tricky"; }
   function teamName(i) { return S.teams[i].name || "Team " + (i + 1); }
-  function nextTeam() { return (S.active + 1) % S.nteams; }
+  function coop() { return !!(S.coop && COOPMODES[S.mode]); }
+  function simple() { return !!(S.simple && S.mode === "catch"); }
+  function relay() { return !!(S.relay && S.mode === "pic"); }
+  function noTimer() { return !!NOTIMER[S.mode] || simple() || relay(); }
+  function NT() { return coop() ? 1 : S.nteams; }
+  function nextTeam() { return (S.active + 1) % NT(); }
+  function who(i) { return coop() ? "The class" : teamName(i); }
+  function getScore(i) { return coop() ? S.coopScore : S.teams[i].score; }
+  function addScore(i, d) { if (coop()) S.coopScore = Math.max(0, S.coopScore + d); else S.teams[i].score = Math.max(0, S.teams[i].score + d); }
 
   function renderFilters() {
     if (S.filter !== "All" && filtersFor(S.mode).indexOf(S.filter) < 0) S.filter = "All";
@@ -801,15 +855,24 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     });
   }
 
-  function isHeld() { return S.mode === "potato" ? S.pstate !== "live" : S.held; }
+  function isHeld() { return S.mode === "potato" ? S.pstate !== "live" : S.mode === "five" ? S.fphase === "hidden" : S.held; }
+
+  function upText() {
+    if (coop()) return "Everyone together";
+    if (S.mode === "five") return S.fphase === "hidden" ? "25 Words" : teamName(S.active) + " gives the clues";
+    if (S.mode === "potato") return teamName(S.active) + (S.pstate === "live" || S.pstate === "paused" ? " is up" : " starts");
+    return teamName(S.active) + " is up";
+  }
 
   function renderStage(animate) {
     paint();
     var potato = S.mode === "potato", held = isHeld(), five = S.mode === "five", rule = S.mode === "rule";
-    var carrying = potato && (S.pstate === "live" || S.pstate === "paused");
-    $("#upnow").textContent = teamName(S.active) + (potato && !carrying ? " starts" : " is up");
     var hues = S.mode === "hues", wave = S.mode === "wave", just = S.mode === "just", special = hues || wave;
+    var sim = simple(), rel = relay();
+    $("#upnow").textContent = upText();
+    $("#upnow").hidden = sim || rel;
     $("#stage").hidden = special; $("#actions").hidden = special; $("#hues").hidden = !hues; $("#wave").hidden = !wave;
+    $("#jclues").hidden = !just;
     if (special) {
       $("#tstart").hidden = true; $("#fsbtn").hidden = true; $("#hint").hidden = true; $("#peekbtn").hidden = true;
       $("#keys").innerHTML = hues
@@ -819,38 +882,44 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       if (hues) renderHues(); else renderWave();
       return;
     }
+    var fp = S.fphase, fplay = five && (fp === "live" || fp === "done");
+    var idle = rule && F.state === "idle";
     $("#word").hidden = held || five;
     $("#five").hidden = held || !five;
     $("#timesup").hidden = !held;
     $("#meta").hidden = held;
-    $("#skip").disabled = held;
-    $("#got").disabled = held;
-    $("#got").hidden = five;
-    $("#actions").classList.toggle("single", five);
-    $("#skiplabel").textContent = five ? "New 5 words" : potato ? "New word" : rule ? "Missed" : just ? "Pass" : "Skip";
-    $("#gotlabel").textContent = potato ? "Got it! Pass it on" : rule ? "Got it +1" : just ? "Correct +1" : "Got it";
-    $("#skipkey").textContent = five ? "Space" : "N";
+    $("#skip").disabled = held || (five && !fplay) || idle;
+    $("#got").disabled = held || (five && !fplay) || idle;
+    $("#got").hidden = sim || rel;
+    $("#actions").classList.toggle("single", sim || rel);
+    $("#skip").classList.toggle("primary", sim || rel);
+    $("#skiplabel").textContent = five ? "Failed: +1 " + teamName(nextTeam()) : potato ? "New word" : rule ? "Missed" : just ? "Pass" : (sim || rel) ? "New word" : "Skip";
+    $("#gotlabel").textContent = five ? "Success: +1 " + teamName(S.active) : potato ? "Got it! Pass it on" : rule ? "Got it +1" : just ? "Correct +1" : "Got it";
     $("#stage").classList.toggle("live", potato && S.pstate === "live");
     $("#stage").classList.toggle("boom", potato && S.pstate === "boom");
-    $("#hint").hidden = !just;
-    $("#hint").textContent = just ? HINTS.just : "";
+    var hintText = just ? HINTS.just : (five && fp === "bid") ? "Look at the words and bid. The team with the lower bid gives the clues. Type the bid below, pick who is giving, then start the timer." : "";
+    $("#hint").hidden = !hintText;
+    $("#hint").textContent = hintText;
     $("#peekbtn").hidden = !just;
     $("#fsbtn").hidden = !rule || held;
-    $("#tstart").hidden = held || !!NOTIMER[S.mode];
+    $("#tstart").hidden = held || noTimer() || (!potato && S.len === 0) || (five && fp !== "live");
     renderBudget();
-    $("#keys").innerHTML = just
+    if (just) renderClues();
+    $("#keys").innerHTML = sim || rel
+      ? "<kbd>Space</kbd> new word"
+      : just
       ? "<kbd>Space</kbd> hold to peek &nbsp; <kbd>G</kbd> correct &nbsp; <kbd>N</kbd> pass &nbsp; <kbd>T</kbd> switch team"
       : rule
-      ? "<kbd>Space</kbd> start the 5 seconds &nbsp; <kbd>G</kbd> got it &nbsp; <kbd>N</kbd> missed &nbsp; <kbd>T</kbd> switch team"
+      ? "<kbd>Space</kbd> reveal and start &nbsp; <kbd>G</kbd> got it &nbsp; <kbd>N</kbd> missed &nbsp; <kbd>T</kbd> switch team"
       : five
-      ? "<kbd>1</kbd>–<kbd>5</kbd> mark a word &nbsp; <kbd>Space</kbd> new 5 &nbsp; <kbd>↓</kbd> <kbd>↑</kbd> words left &nbsp; <kbd>T</kbd> next team &nbsp; <kbd>Enter</kbd> pause"
+      ? "<kbd>1</kbd>–<kbd>5</kbd> mark a word &nbsp; <kbd>↓</kbd> <kbd>↑</kbd> words left &nbsp; <kbd>Enter</kbd> start or pause"
       : potato
         ? "<kbd>Space</kbd> got it, pass &nbsp; <kbd>N</kbd> new word &nbsp; <kbd>T</kbd> switch team &nbsp; <kbd>Enter</kbd> start or pause"
         : "<kbd>Space</kbd> got it &nbsp; <kbd>N</kbd> skip &nbsp; <kbd>T</kbd> next team &nbsp; <kbd>Enter</kbd> timer";
     if (held) {
       $("#taboo").hidden = true;
       var big = $("#bigmsg"), nx = $("#nextup"), sb = $("#startturn");
-      big.classList.toggle("neutral", potato && S.pstate !== "boom");
+      big.classList.toggle("neutral", (potato && S.pstate !== "boom") || five);
       if (potato) {
         if (S.pstate === "ready") {
           big.textContent = "Catchphrase";
@@ -867,10 +936,14 @@ body[data-mode="hues"] .app { max-width: 1500px; }
             " " + teamName(S.active) + " starts the next round.";
           sb.textContent = "Start round " + P.round;
         }
+      } else if (five) {
+        big.textContent = S.fmsg ? "Round over" : "Ready?";
+        nx.textContent = (S.fmsg ? S.fmsg + " " : "") + "Bring up the next reps. When they are ready, show the five words.";
+        sb.textContent = "Show the words";
       } else {
         var over = S.left <= 0;
         big.textContent = over ? "Time's up!" : "Ready?";
-        nx.textContent = teamName(S.active) + (over ? " is up next." : " is up.") + (five ? " Set the bid below first." : "");
+        nx.textContent = teamName(S.active) + (over ? " is up next." : " is up.");
         sb.textContent = "Start " + teamName(S.active) + "'s turn";
       }
       return;
@@ -883,7 +956,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       return;
     }
     var w = $("#word");
-    var shown = just && !S.peek ? "?" : S.cur.t;
+    var shown = just && !S.peek ? "?" : idle ? "Ready?" : S.cur.t;
     w.textContent = shown;
     w.dataset.size = shown.length > 40 ? "xl" : shown.length > 16 ? "l" : "m";
     w.classList.toggle("prompt", rule);
@@ -924,31 +997,47 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     }
   }
   function renderTeams() {
-    $("#board").className = "scorebar n" + S.nteams;
+    var n = NT();
+    if (S.active >= n) S.active = 0;
+    $("#board").className = "scorebar n" + n;
+    $("#board").hidden = simple();
     for (var i = 0; i < MAXTEAMS; i++) {
-      var on = S.active === i, shown = i < S.nteams;
+      var on = S.active === i, shown = i < n;
       $("#t" + i).hidden = !shown;
-      $("#trow" + i).hidden = !shown;
-      $("#pn" + i).textContent = teamName(i);
-      $("#score" + i).textContent = S.teams[i].score;
+      $("#trow" + i).hidden = i >= S.nteams;
+      $("#pn" + i).textContent = coop() ? "Our score" : teamName(i);
+      $("#score" + i).textContent = shown ? getScore(i) : 0;
       $("#rs" + i).textContent = "Score " + S.teams[i].score;
-      $("#t" + i).classList.toggle("active", on);
+      $("#t" + i).classList.toggle("active", on && !coop());
     }
   }
 
   function fmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   function renderTimer() {
-    var potato = S.mode === "potato", rule = !!NOTIMER[S.mode];
-    $("#timercard").hidden = rule;
-    $("#optcard").hidden = S.mode !== "wave";
+    var potato = S.mode === "potato", nt = noTimer(), off = !potato && S.len === 0, cp = coop();
+    $("#simplerow").hidden = S.mode !== "catch";
+    $("#relayrow").hidden = S.mode !== "pic";
+    $("#cooprow").hidden = !COOPMODES[S.mode];
+    $("#stealrow").hidden = !(S.mode === "wave" && !cp);
+    $("#optcard").hidden = $("#simplerow").hidden && $("#relayrow").hidden && $("#cooprow").hidden && $("#stealrow").hidden;
     $all("#stealrow button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.steal === "1") === S.steal)); });
+    $all("#simplerow button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.simple === "1") === S.simple)); });
+    $all("#relayrow button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.relay === "1") === S.relay)); });
+    $all("#cooprow button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.coop === "1") === S.coop)); });
+    $("#optnote").textContent = S.mode === "catch" ? (S.simple ? "Shows one word at a time. No teams, scores or timer." : "")
+      : S.mode === "pic" ? (S.relay ? "Relay: one word for every team. Tap the team that gets it to give them a point and show the next word." : "")
+      : COOPMODES[S.mode] ? (S.coop ? "Everyone plays together as one team and the class earns the points." : (S.mode === "wave" ? "Scoring: bullseye 4, close 3, near 2. With steal on, the next team gets 1 point for calling left or right correctly." : ""))
+      : "";
+    $("#teamscard").hidden = simple();
+    $("#teamsbody").hidden = cp;
+    $("#timercard").hidden = nt;
     $("#bidrow").hidden = S.mode !== "five";
     if (document.activeElement !== $("#bidin")) $("#bidin").value = S.bid;
-    $("#bar").hidden = potato || rule;
-    $("#seg").hidden = potato || rule;
+    $("#bar").hidden = potato || nt || off;
+    $("#seg").hidden = potato || nt;
     $("#fuseseg").hidden = !potato;
     $("#fusenote").hidden = !potato;
-    $("#clock").hidden = rule;
+    $("#clock").hidden = nt || off;
     var clock = $("#clock");
     clock.classList.toggle("round", potato);
     if (potato) {
@@ -1000,15 +1089,29 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     document.body.dataset.mode = S.mode;
   }
   function renderBudget() {
-    var on = S.mode === "five";
+    var on = S.mode === "five" && S.fphase !== "hidden";
     $("#budget").hidden = !on;
     if (!on) return;
-    var held = isHeld();
+    var fp = S.fphase;
     $("#bnum").textContent = S.words;
     $("#bnum").classList.toggle("low", S.words <= 5);
     $("#blab").textContent = S.words <= 0 ? "Out of words" : "Words left";
-    $("#bidnum").textContent = S.bid;
-    ["bminus1", "bminus5", "bplus1"].forEach(function (id) { $("#" + id).disabled = held; });
+    if (document.activeElement !== $("#bidin2")) $("#bidin2").value = S.bid;
+    $("#bidin2").disabled = fp !== "bid";
+    $("#bidminus").disabled = fp !== "bid"; $("#bidplus").disabled = fp !== "bid";
+    ["bminus1", "bminus5", "bplus1"].forEach(function (id) { $("#" + id).disabled = fp !== "live"; });
+    $("#bres").hidden = fp === "bid";
+    $("#fstart").hidden = fp !== "bid";
+    $("#fstart").textContent = S.len ? "Start timer" : "Start";
+    var g = $("#giver");
+    g.textContent = "";
+    for (var i = 0; i < S.nteams; i++) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip-btn"; b.dataset.giver = String(i);
+      b.textContent = teamName(i); b.disabled = fp !== "bid";
+      b.setAttribute("aria-pressed", String(i === S.active));
+      g.appendChild(b);
+    }
   }
   function renderAll() { renderView(); renderFilters(); renderStage(false); renderFoot(); renderTeams(); renderTimer(); renderLists(); }
 
@@ -1057,24 +1160,32 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     pauseTimer();
     S.left = 0;
     beep();
+    if (S.mode === "five") { S.fphase = "done"; renderAll(); return; }
     S.held = true;
     S.active = nextTeam();
     save();
     renderAll();
   }
-  function startTurn() { S.held = false; S.left = S.len; next(); startTimer(); renderAll(); }
+  function startTurn() { S.held = false; S.left = S.len; next(); if (S.len > 0) startTimer(); renderAll(); }
   function toggleTimer() {
     if (S.mode === "potato") {
       if (S.pstate === "live") pausePotato(); else if (S.pstate === "paused") resumePotato(); else startRound();
       return;
     }
+    if (S.mode === "five") {
+      if (S.fphase === "bid") return startFive();
+      if (S.fphase === "live" && S.len) { if (S.running) pauseTimer(); else startTimer(); }
+      return;
+    }
     if (S.held) return startTurn();
+    if (S.len === 0) return;
     if (S.running) pauseTimer(); else startTimer();
   }
   function resetTimer() {
     if (S.mode === "potato") { abortPotato(); renderAll(); return; }
-    if (NOTIMER[S.mode]) { fsStop(); if (S.mode !== "rule") next(); return; }
-    pauseTimer(); S.left = S.len; S.held = true; renderAll();
+    if (S.mode === "five") { pauseTimer(); S.fphase = "hidden"; S.fmsg = ""; S.left = S.len; renderAll(); return; }
+    if (noTimer()) { fsStop(); if (S.mode === "rule") renderStage(false); else next(); return; }
+    pauseTimer(); S.left = S.len; S.held = S.len > 0; renderAll();
   }
 
   /* ---------- words-left counter (25 Words) ---------- */
@@ -1119,7 +1230,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       $("#fslab").textContent = "Time! Tap to try again";
     } else {
       $("#fsnum").textContent = "5";
-      $("#fslab").textContent = "Tap to start";
+      $("#fslab").textContent = "Tap to see it and start";
     }
   }
   function fsStop() { clearInterval(F.id); F.id = null; F.state = "idle"; fsRender(); }
@@ -1137,12 +1248,65 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   function fsStart() {
     if (S.mode !== "rule" || S.view !== "play") return;
     if (F.state === "run") return;
-    if (F.state === "done") return fsStop();
     ensureAudio();
     F.state = "run"; F.endAt = Date.now() + 5000; F.last = 6;
     clearInterval(F.id);
     F.id = setInterval(fsTick, 100);
     fsTick();
+    renderStage(false);
+  }
+
+  /* ---------- 25 Words rounds ---------- */
+  function showWords() { S.fphase = "bid"; S.fmsg = ""; S.left = S.len; pauseTimer(); next(); renderAll(); }
+  function startFive() {
+    if (S.fphase !== "bid") return;
+    S.fphase = "live"; S.words = S.bid; S.left = S.len;
+    if (S.len > 0) startTimer();
+    renderAll();
+  }
+  function fiveResult(ok) {
+    if (S.fphase !== "live" && S.fphase !== "done") return;
+    pauseTimer();
+    var giver = S.active, other = nextTeam();
+    addScore(ok ? giver : other, 1);
+    S.fmsg = ok ? teamName(giver) + " got it: +1 for " + teamName(giver) + "." : "Not this time: +1 for " + teamName(other) + ".";
+    S.fphase = "hidden"; S.left = S.len;
+    save(); renderAll();
+  }
+
+  /* ---------- Just One clues ---------- */
+  var J = { clues: [], show: false };
+  function jNorm(t) { return String(t).toLowerCase().replace(/[^a-z0-9À-ɏ ]/g, "").trim(); }
+  function jStruck(i) {
+    var c = J.clues[i];
+    if (c.m !== undefined) return c.m;
+    var n = jNorm(c.t);
+    return J.clues.filter(function (x) { return jNorm(x.t) === n; }).length > 1;
+  }
+  function addClues() {
+    var inp = $("#jin");
+    String(inp.value).split(",").forEach(function (t) {
+      t = t.trim().slice(0, 30);
+      if (t && J.clues.length < 60) J.clues.push({ t: t });
+    });
+    inp.value = "";
+    renderClues();
+    inp.focus();
+  }
+  function renderClues() {
+    var box = $("#jlist");
+    box.textContent = "";
+    box.classList.toggle("big", J.show);
+    J.clues.forEach(function (c, i) {
+      var struck = jStruck(i);
+      if (J.show && struck) return;
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "jchip" + (struck ? " x" : ""); b.textContent = c.t;
+      if (!J.show) { b.dataset.jc = String(i); b.title = struck ? "Tap to bring this clue back" : "Tap to cross this clue out"; }
+      box.appendChild(b);
+    });
+    $("#jinrow").hidden = J.show;
+    $("#jshow").textContent = J.show ? "Back to editing" : "Show clues to the guesser";
   }
 
   /* ---------- screens ---------- */
@@ -1151,8 +1315,10 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     fsStop();
     S.words = S.bid;
     if (S.mode === "potato") abortPotato();
-    else if (NOTIMER[S.mode]) { pauseTimer(); S.held = false; }
-    else { pauseTimer(); S.held = true; S.left = S.len; }
+    else if (S.mode === "five") { pauseTimer(); S.held = false; S.fphase = "hidden"; S.fmsg = ""; S.left = S.len; }
+    else if (noTimer()) { pauseTimer(); S.held = false; }
+    else { pauseTimer(); S.held = S.len > 0; S.left = S.len; }
+    if (coop()) S.active = 0;
     S.view = "play"; S.peek = false;
     document.body.classList.remove("editing");
     $("#editscores").textContent = "Fix scores";
@@ -1164,7 +1330,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   }
   function toSetup() {
     if (S.mode === "potato") abortPotato();
-    pauseTimer(); S.held = false; fsStop();
+    pauseTimer(); S.held = false; fsStop(); S.fphase = "hidden"; S.fmsg = "";
     S.view = "setup"; S.peek = false;
     document.body.classList.remove("editing");
     renderAll();
@@ -1217,13 +1383,13 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     if (H.phase === 1) { H.phase = 2; renderHues(); return; }
     if (H.phase === 2) {
       var parts = [];
-      for (var i = 0; i < S.nteams; i++) {
+      for (var i = 0; i < NT(); i++) {
         var g = H.guess[i];
         if (!g) continue;
         var d = Math.max(Math.abs(g[0] - H.target[0]), Math.abs(g[1] - H.target[1]));
         var pts = d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 1 : 0;
-        S.teams[i].score += pts;
-        parts.push(teamName(i) + " +" + pts);
+        addScore(i, pts);
+        parts.push(who(i) + " +" + pts);
       }
       H.note = parts.length ? parts.join("  ·  ") : "No markers were placed.";
       H.phase = 3; save(); renderTeams(); renderHues();
@@ -1235,8 +1401,8 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     var t = H.target, rev = H.phase === 3, r, c;
     for (r = 0; r < HROWS; r++) for (c = 0; c < HCOLS; c++) { hcells[r][c].textContent = ""; hcells[r][c].classList.remove("tgt"); }
     var count = {};
-    for (var i = 0; i < S.nteams; i++) if (H.guess[i]) { var k = H.guess[i][0] + "," + H.guess[i][1]; count[k] = (count[k] || 0) + 1; }
-    for (i = 0; i < S.nteams; i++) {
+    for (var i = 0; i < NT(); i++) if (H.guess[i]) { var k = H.guess[i][0] + "," + H.guess[i][1]; count[k] = (count[k] || 0) + 1; }
+    for (i = 0; i < NT(); i++) {
       var g = H.guess[i];
       if (!g) continue;
       var mk = document.createElement("span");
@@ -1252,7 +1418,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     $("#hsl").textContent = hueName(t[0], t[1]);
     $("#hphase").textContent = ["Clue 1 · one word", "Clue 2 · two words", "Result"][H.phase - 1];
     $("#hnote").textContent = H.phase === 3 ? H.note
-      : "Tap a square to place " + teamName(S.active) + "'s marker. Tap a team below to switch." + (H.phase === 2 ? " You can move your marker." : "");
+      : (coop() ? "Agree on a square, then tap it to place your marker." : "Tap a square to place " + teamName(S.active) + "'s marker. Tap a team below to switch.") + (H.phase === 2 ? " You can move your marker." : "");
     $("#hnext").textContent = H.phase === 1 ? "Next: two-word clue" : H.phase === 2 ? "Reveal" : "Next colour";
   }
 
@@ -1272,11 +1438,11 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   function wavePts(d) { return d <= 4 ? 4 : d <= 10 ? 3 : d <= 16 ? 2 : 0; }
   function waveReveal(choice) {
     var d = Math.abs(W.needle - W.target), pts = wavePts(d);
-    var msg = teamName(S.active) + " scores " + pts + ".";
-    S.teams[S.active].score += pts;
+    var msg = who(S.active) + " scores " + pts + ".";
+    addScore(S.active, pts);
     if (choice) {
       var ok = choice === "left" ? W.target < W.needle : W.target > W.needle;
-      if (ok) { S.teams[W.stealer].score += 1; msg += " " + teamName(W.stealer) + " steals 1."; }
+      if (ok) { addScore(W.stealer, 1); msg += " " + teamName(W.stealer) + " steals 1."; }
       else msg += " " + teamName(W.stealer) + " guessed the wrong side.";
     }
     W.note = msg; W.phase = "reveal"; save(); renderTeams(); renderWave();
@@ -1286,7 +1452,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     if (W.phase !== "guess") return;
     var d = Math.abs(W.needle - W.target);
     W.stealer = nextTeam();
-    if (S.steal && S.nteams > 1 && d > 4) { W.phase = "steal"; renderWave(); }
+    if (S.steal && NT() > 1 && d > 4) { W.phase = "steal"; renderWave(); }
     else waveReveal(null);
   }
   function nudge(n) { if (W.phase !== "guess") return; W.needle = Math.max(0, Math.min(180, W.needle + n)); renderWave(); }
@@ -1308,7 +1474,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     $("#wsvg").innerHTML = svg;
     $("#wl").textContent = W.card.l; $("#wr").textContent = W.card.r;
     var ph = W.phase;
-    $("#wphase").textContent = ph === "reveal" ? "Result" : ph === "steal" ? teamName(W.stealer) + " steals?" : teamName(S.active) + " guesses";
+    $("#wphase").textContent = ph === "reveal" ? "Result" : ph === "steal" ? teamName(W.stealer) + " steals?" : coop() ? "Everyone guesses" : teamName(S.active) + " guesses";
     $("#wnote").textContent = ph === "reveal" ? W.note + "  Red 4 · orange 3 · yellow 2."
       : ph === "steal" ? "Is the target left or right of the needle?"
       : "Psychic: hold to peek, then give a clue for this spectrum. Drag the needle or use ◀ ▶.";
@@ -1415,25 +1581,28 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       next();
       return;
     }
-    if (S.held || S.mode === "five") return;
-    S.teams[S.active].score += 1;
+    if (simple()) return;
+    if (S.mode === "five") return fiveResult(true);
+    if (S.held) return;
+    if (S.mode === "rule" && F.state === "idle") return;
+    addScore(S.active, 1);
     if (S.mode === "rule" || S.mode === "just") S.active = nextTeam();
     save();
     renderTeams();
     next();
   }
   function skip() {
+    if (S.mode === "five") return fiveResult(false);
     if (isHeld()) return;
+    if (S.mode === "rule" && F.state === "idle") return;
     if (S.mode === "rule" || S.mode === "just") { S.active = nextTeam(); renderTeams(); }
     next();
   }
   function toggleFive(i) {
-    if (S.held || S.mode !== "five" || !S.five[i]) return;
+    if (S.mode !== "five" || (S.fphase !== "live" && S.fphase !== "done") || !S.five[i]) return;
     var it = S.five[i];
-    if (!it.got) { it.got = true; it.by = S.active; S.teams[S.active].score += 1; }
-    else { it.got = false; S.teams[it.by].score = Math.max(0, S.teams[it.by].score - 1); }
-    save();
-    renderTeams();
+    it.got = !it.got;
+    it.by = S.active;
     renderFive();
   }
   function setActive(i) {
@@ -1452,7 +1621,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   function setMode(m) {
     if (!MODES[m] || m === S.mode) return;
     if (S.mode === "potato") abortPotato();
-    pauseTimer(); S.held = false; S.left = S.len; fsStop();
+    pauseTimer(); S.held = false; S.left = S.len; fsStop(); S.fphase = "hidden"; S.fmsg = "";
     S.mode = m; S.filter = "All"; S.cur = null; S.five = [];
     if (m === "potato") { S.pstate = "ready"; S.active = P.starter; }
     buildDeck(); save(); renderFilters(); next(); renderAll();
@@ -1534,6 +1703,11 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       S.theme = btn.dataset.theme; S.custom = [null, null, null, null];
       save(); paint(); renderThemes(); renderFive(); return;
     }
+    if (btn.dataset.simple) { S.simple = btn.dataset.simple === "1"; save(); return renderAll(); }
+    if (btn.dataset.relay) { S.relay = btn.dataset.relay === "1"; save(); return renderAll(); }
+    if (btn.dataset.coop) { S.coop = btn.dataset.coop === "1"; if (S.coop) S.active = 0; save(); return renderAll(); }
+    if (btn.dataset.giver) { if (S.fphase === "bid") setActive(Number(btn.dataset.giver)); return; }
+    if (btn.dataset.jc) { var jc = J.clues[Number(btn.dataset.jc)]; if (jc) { jc.m = !jStruck(Number(btn.dataset.jc)); renderClues(); } return; }
     if (btn.dataset.steal) { S.steal = btn.dataset.steal === "1"; save(); return renderTimer(); }
     if (btn.dataset.fuse) {
       if (S.pstate === "live" || S.pstate === "paused") return;
@@ -1548,14 +1722,15 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     if (btn.dataset.act) {
       var i = Number(btn.dataset.i);
       if (btn.dataset.act === "up") return setActive(i);
-      if (btn.dataset.act === "plus") S.teams[i].score += 1;
-      if (btn.dataset.act === "minus") S.teams[i].score = Math.max(0, S.teams[i].score - 1);
+      if (btn.dataset.act === "plus") addScore(i, 1);
+      if (btn.dataset.act === "minus") addScore(i, -1);
       save(); return renderTeams();
     }
     if (btn.dataset.reset) {
       if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.classList.add("sure"); btn.textContent = "Tap again to reset"; clearTimeout(sureTimer); sureTimer = setTimeout(function () { btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores"; }, 3000); return; }
       btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores";
       S.teams.forEach(function (t) { t.score = 0; });
+      S.coopScore = 0;
       P.round = 1;
       S.five.forEach(function (it) { it.got = false; });
       save(); renderTeams(); if (S.mode === "five") renderFive();
@@ -1582,7 +1757,10 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       case "bidplus": return setBid(S.bid + 1);
       case "got": return gotIt();
       case "skip": return skip();
-      case "startturn": return S.mode === "potato" ? toggleTimer() : startTurn();
+      case "startturn": return S.mode === "potato" ? toggleTimer() : S.mode === "five" ? showWords() : startTurn();
+      case "fstart": return startFive();
+      case "jadd": return addClues();
+      case "jshow": J.show = !J.show; return renderClues();
       case "tstart": return toggleTimer();
       case "treset": return resetTimer();
       case "tsound": S.sound = !S.sound; save(); renderTimer(); if (S.sound) ensureAudio(); return;
@@ -1612,7 +1790,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   document.addEventListener("input", function (e) {
     var id = e.target.id || "", m = /^name([0-3])$/.exec(id), c = /^c([0-3])$/.exec(id);
     if (m) { S.teams[Number(m[1])].name = e.target.value; save(); renderTeams(); renderStage(false); return; }
-    if (id === "bidin") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.words = S.bid; save(); renderBudget(); } return; }
+    if (id === "bidin" || id === "bidin2") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.words = S.bid; save(); renderBudget(); renderTimer(); } return; }
     if (c) { S.custom[Number(c[1])] = e.target.value; save(); paint(); renderFive(); }
   });
 
@@ -1623,6 +1801,10 @@ body[data-mode="hues"] .app { max-width: 1500px; }
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
     var k = e.key;
     if ((k === " " || k === "Enter") && tag === "BUTTON") return; /* let a focused button act */
+    if (simple() || relay()) {
+      if (k === " " || k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); skip(); }
+      return;
+    }
     if (S.mode === "just" || S.mode === "hues" || S.mode === "wave") {
       if (k === " ") { e.preventDefault(); if (!e.repeat) setPeek(true); return; }
     }
@@ -1650,11 +1832,11 @@ body[data-mode="hues"] .app { max-width: 1500px; }
       else if (k === "t" || k === "T") setActive(nextTeam());
       return;
     }
-    if (k === " ") { e.preventDefault(); if (S.mode === "five") skip(); else gotIt(); }
+    if (k === " ") { e.preventDefault(); if (S.mode !== "five") gotIt(); }
     else if (S.mode === "five" && /^[1-5]$/.test(k)) { toggleFive(Number(k) - 1); }
     else if (S.mode === "five" && k === "ArrowDown") { e.preventDefault(); useWords(1); }
     else if (S.mode === "five" && k === "ArrowUp") { e.preventDefault(); useWords(-1); }
-    else if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); skip(); }
+    else if (S.mode !== "five" && (k === "n" || k === "N" || k === "ArrowRight")) { e.preventDefault(); skip(); }
     else if (k === "t" || k === "T") { setActive(nextTeam()); }
     else if (k === "Enter" || k === "p" || k === "P") { e.preventDefault(); toggleTimer(); }
   });
@@ -1670,8 +1852,14 @@ body[data-mode="hues"] .app { max-width: 1500px; }
   document.addEventListener("click", function (e) {
     if (S.view !== "play" || S.mode === "wave" || e.target.closest("button")) return;
     var t = e.target.closest(".team");
-    if (t) setActive(Number(t.id.slice(1)));
+    if (!t) return;
+    var ti = Number(t.id.slice(1));
+    if (relay()) { addScore(ti, 1); save(); renderTeams(); next(); return; }
+    if (coop()) return;
+    if (S.mode === "five" && S.fphase !== "bid") return;
+    setActive(ti);
   });
+  $("#jin").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addClues(); } });
   $("#hgrid").addEventListener("click", function (e) {
     var cell = e.target.closest(".hc");
     if (cell) placeGuess(Number(cell.dataset.r), Number(cell.dataset.c));
