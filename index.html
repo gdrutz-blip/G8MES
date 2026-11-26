@@ -215,6 +215,7 @@ body[data-mode="hues"] .app { max-width: 1500px; }
 .hc.tgt { outline: 4px solid #fff; box-shadow: 0 0 0 7px #000; z-index: 3; }
 .mk { position: absolute; width: 52%; height: 52%; border-radius: 50%; display: grid; place-items: center; font-size: .62rem; font-weight: 800; border: 2px solid #000; z-index: 2; pointer-events: none; }
 .mk.p0 { left: 0; top: 0; } .mk.p1 { right: 0; top: 0; } .mk.p2 { left: 0; bottom: 0; } .mk.p3 { right: 0; bottom: 0; }
+.mk.g2 { border-radius: 28%; border-color: #fff; }
 .mk.solo { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 86%; height: 86%; font-size: .8rem; }
 .wstage { background: var(--panel); border: 2px solid var(--line); border-radius: 22px; padding: 16px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 #wsvg { width: min(100%, 760px); height: auto; touch-action: none; cursor: pointer; display: block; }
@@ -380,7 +381,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       </div>
       <p class="note" id="fusenote" hidden>The fuse is random within this range, and nobody knows when it blows.</p>
       <div class="seg" id="bidrow" hidden>
-        <span class="lbl">Words to start (the bid)</span>
+        <span class="lbl">Bidding starts at</span>
         <input type="number" id="bidin" min="1" max="99" value="25" inputmode="numeric" aria-label="Starting number of words">
       </div>
     </section>
@@ -546,7 +547,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   var S = {
     mode: "potato", filter: "All", level: "b", deck: [], pos: 0, cur: null, five: [], held: false, pstate: "ready", fuse: "60-120",
     teams: [{ name: "8A", score: 0 }, { name: "8B", score: 0 }, { name: "", score: 0 }, { name: "", score: 0 }],
-    nteams: 2, active: 0, view: "setup", bid: 25, words: 25, peek: false, steal: true, coop: false, simple: false, relay: false, coopScore: 0, fphase: "hidden", fmsg: "",
+    nteams: 2, active: 0, view: "setup", bid: 25, words: 25, peek: false, steal: true, coop: false, simple: false, relay: false, coopScore: 0, fphase: "hidden", fmsg: "", cbid: 25, gset: false,
     len: 60, left: 60, running: false, endAt: 0, sound: true, timerId: null,
     theme: "midnight", custom: [null, null, null, null],
     lists: [], listsUpdated: 0, editing: null
@@ -581,7 +582,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       if (["s", "t", "b"].indexOf(d.level) > -1) S.level = d.level;
       if (["30-60", "60-120", "90-180"].indexOf(d.fuse) > -1) S.fuse = d.fuse;
       if (typeof d.sound === "boolean") S.sound = d.sound;
-      if (d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.words = S.bid; }
+      if (d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.cbid = S.bid; S.words = S.bid; }
       if (typeof d.steal === "boolean") S.steal = d.steal;
       if (typeof d.coop === "boolean") S.coop = d.coop;
       if (typeof d.simple === "boolean") S.simple = d.simple;
@@ -794,7 +795,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     J.clues = []; J.show = false;
     if (S.mode === "hues") { newHues(); renderStage(false); renderFoot(); return; }
     if (S.mode === "five") {
-      S.words = S.bid;
+      S.cbid = S.bid; S.words = S.bid; S.gset = false;
       S.five = draw(5).map(function (x) { return { t: x.t, c: x.c, l: x.l, got: false, by: 0 }; });
       S.cur = S.five[0] || null;
     } else {
@@ -859,7 +860,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
 
   function upText() {
     if (coop()) return "Everyone together";
-    if (S.mode === "five") return S.fphase === "hidden" ? "25 Words" : teamName(S.active) + " gives the clues";
+    if (S.mode === "five") return S.fphase === "hidden" ? "25 Words" : (S.fphase === "bid" && !S.gset) ? "Bidding" : teamName(S.active) + " gives the clues";
     if (S.mode === "potato") return teamName(S.active) + (S.pstate === "live" || S.pstate === "paused" ? " is up" : " starts");
     return teamName(S.active) + " is up";
   }
@@ -897,7 +898,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     $("#gotlabel").textContent = five ? "Success: +1 " + teamName(S.active) : potato ? "Got it! Pass it on" : rule ? "Got it +1" : just ? "Correct +1" : "Got it";
     $("#stage").classList.toggle("live", potato && S.pstate === "live");
     $("#stage").classList.toggle("boom", potato && S.pstate === "boom");
-    var hintText = just ? HINTS.just : (five && fp === "bid") ? "Look at the words and bid. The team with the lower bid gives the clues. Type the bid below, pick who is giving, then start the timer." : "";
+    var hintText = just ? HINTS.just : (five && fp === "bid") ? "Look at the words and bid. The team with the lower bid gives the clues. Type the final bid below, pick the team that bid lower to give the clues, then start the timer." : "";
     $("#hint").hidden = !hintText;
     $("#hint").textContent = hintText;
     $("#peekbtn").hidden = !just;
@@ -1096,12 +1097,13 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     $("#bnum").textContent = S.words;
     $("#bnum").classList.toggle("low", S.words <= 5);
     $("#blab").textContent = S.words <= 0 ? "Out of words" : "Words left";
-    if (document.activeElement !== $("#bidin2")) $("#bidin2").value = S.bid;
+    if (document.activeElement !== $("#bidin2")) $("#bidin2").value = S.cbid;
     $("#bidin2").disabled = fp !== "bid";
     $("#bidminus").disabled = fp !== "bid"; $("#bidplus").disabled = fp !== "bid";
     ["bminus1", "bminus5", "bplus1"].forEach(function (id) { $("#" + id).disabled = fp !== "live"; });
     $("#bres").hidden = fp === "bid";
     $("#fstart").hidden = fp !== "bid";
+    $("#fstart").disabled = !S.gset;
     $("#fstart").textContent = S.len ? "Start timer" : "Start";
     var g = $("#giver");
     g.textContent = "";
@@ -1109,7 +1111,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       var b = document.createElement("button");
       b.type = "button"; b.className = "chip-btn"; b.dataset.giver = String(i);
       b.textContent = teamName(i); b.disabled = fp !== "bid";
-      b.setAttribute("aria-pressed", String(i === S.active));
+      b.setAttribute("aria-pressed", String(S.gset && i === S.active));
       g.appendChild(b);
     }
   }
@@ -1197,9 +1199,9 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   function setBid(n) {
     n = Math.round(Number(n));
     if (!(n >= 1)) n = 1;
-    S.bid = Math.min(99, n);
-    S.words = S.bid;
-    save(); renderBudget(); renderTimer();
+    S.cbid = Math.min(99, n);
+    S.words = S.cbid;
+    renderBudget();
   }
 
   /* ---------- 5 Second Rule ---------- */
@@ -1259,8 +1261,8 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   /* ---------- 25 Words rounds ---------- */
   function showWords() { S.fphase = "bid"; S.fmsg = ""; S.left = S.len; pauseTimer(); next(); renderAll(); }
   function startFive() {
-    if (S.fphase !== "bid") return;
-    S.fphase = "live"; S.words = S.bid; S.left = S.len;
+    if (S.fphase !== "bid" || !S.gset) return;
+    S.fphase = "live"; S.words = S.cbid; S.left = S.len;
     if (S.len > 0) startTimer();
     renderAll();
   }
@@ -1348,7 +1350,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
 
   /* ---------- Hues and Clues ---------- */
   var HROWS = 16, HCOLS = 30, HL = "ABCDEFGHIJKLMNOP";
-  var H = { target: [0, 0], guess: [null, null, null, null], phase: 1, note: "" };
+  var H = { target: [0, 0], g1: [null, null, null, null], g2: [null, null, null, null], phase: 1, note: "" };
   var hcells = [];
   function hueColor(r, c) { var sat = r < 3 ? 50 + r * 12 : 82; return "hsl(" + (c * 12) + "," + sat + "%," + (90 - r * 4.8) + "%)"; }
   function hueName(r, c) { return HL.charAt(r) + (c + 1); }
@@ -1370,26 +1372,29 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   }
   function newHues() {
     H.target = [Math.floor(Math.random() * HROWS), Math.floor(Math.random() * HCOLS)];
-    H.guess = [null, null, null, null]; H.phase = 1; H.note = "";
+    H.g1 = [null, null, null, null]; H.g2 = [null, null, null, null]; H.phase = 1; H.note = "";
     S.active = 0;
   }
   function placeGuess(r, c) {
     if (H.phase === 3) return;
-    H.guess[S.active] = [r, c];
+    (H.phase === 2 ? H.g2 : H.g1)[S.active] = [r, c];
     S.active = nextTeam();
     renderTeams(); renderStage(false);
   }
+  function huePts(g) {
+    if (!g) return 0;
+    var d = Math.max(Math.abs(g[0] - H.target[0]), Math.abs(g[1] - H.target[1]));
+    return d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 1 : 0;
+  }
   function huesNext() {
-    if (H.phase === 1) { H.phase = 2; renderHues(); return; }
+    if (H.phase === 1) { H.phase = 2; S.active = 0; renderTeams(); renderHues(); return; }
     if (H.phase === 2) {
       var parts = [];
       for (var i = 0; i < NT(); i++) {
-        var g = H.guess[i];
-        if (!g) continue;
-        var d = Math.max(Math.abs(g[0] - H.target[0]), Math.abs(g[1] - H.target[1]));
-        var pts = d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 1 : 0;
-        addScore(i, pts);
-        parts.push(who(i) + " +" + pts);
+        if (!H.g1[i] && !H.g2[i]) continue;
+        var a1 = huePts(H.g1[i]), a2 = huePts(H.g2[i]);
+        addScore(i, a1 + a2);
+        parts.push(who(i) + " +" + (a1 + a2) + " (" + a1 + " + " + a2 + ")");
       }
       H.note = parts.length ? parts.join("  ·  ") : "No markers were placed.";
       H.phase = 3; save(); renderTeams(); renderHues();
@@ -1398,27 +1403,35 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     next();
   }
   function renderHues() {
-    var t = H.target, rev = H.phase === 3, r, c;
+    var t = H.target, rev = H.phase === 3, r, c, i;
     for (r = 0; r < HROWS; r++) for (c = 0; c < HCOLS; c++) { hcells[r][c].textContent = ""; hcells[r][c].classList.remove("tgt"); }
-    var count = {};
-    for (var i = 0; i < NT(); i++) if (H.guess[i]) { var k = H.guess[i][0] + "," + H.guess[i][1]; count[k] = (count[k] || 0) + 1; }
+    var items = {};
     for (i = 0; i < NT(); i++) {
-      var g = H.guess[i];
-      if (!g) continue;
-      var mk = document.createElement("span");
-      mk.className = "mk " + (count[g[0] + "," + g[1]] === 1 ? "solo" : "p" + i);
-      mk.textContent = String(i + 1);
-      mk.style.background = "var(--t" + i + ")"; mk.style.color = "var(--t" + i + "-ink)";
-      hcells[g[0]][g[1]].appendChild(mk);
+      [H.g1[i], H.g2[i]].forEach(function (g, n) {
+        if (!g) return;
+        var k = g[0] + "," + g[1];
+        (items[k] = items[k] || []).push({ i: i, n: n + 1, g: g });
+      });
     }
+    Object.keys(items).forEach(function (k) {
+      var list = items[k];
+      list.forEach(function (it, idx) {
+        var mk = document.createElement("span");
+        mk.className = "mk" + (it.n === 2 ? " g2" : "") + " " + (list.length === 1 || idx > 3 ? "solo" : "p" + idx);
+        mk.textContent = String(it.i + 1);
+        mk.style.background = "var(--t" + it.i + ")"; mk.style.color = "var(--t" + it.i + "-ink)";
+        hcells[it.g[0]][it.g[1]].appendChild(mk);
+      });
+    });
     var show = S.peek || rev;
     if (show) hcells[t[0]][t[1]].classList.add("tgt");
     $("#hswatch").hidden = !show;
     $("#hsw").style.background = hueColor(t[0], t[1]);
     $("#hsl").textContent = hueName(t[0], t[1]);
-    $("#hphase").textContent = ["Clue 1 · one word", "Clue 2 · two words", "Result"][H.phase - 1];
+    $("#hphase").textContent = ["First guess · one-word clue", "Second guess · two-word clue", "Result"][H.phase - 1];
+    var which = H.phase === 2 ? "second" : "first";
     $("#hnote").textContent = H.phase === 3 ? H.note
-      : (coop() ? "Agree on a square, then tap it to place your marker." : "Tap a square to place " + teamName(S.active) + "'s marker. Tap a team below to switch.") + (H.phase === 2 ? " You can move your marker." : "");
+      : (coop() ? "Agree on a square for your " + which + " guess, then tap it." : "Tap a square for " + teamName(S.active) + "'s " + which + " guess. Tap a team below to switch.") + (H.phase === 2 ? " Round markers are first guesses and square markers are second guesses. Both score." : "");
     $("#hnext").textContent = H.phase === 1 ? "Next: two-word clue" : H.phase === 2 ? "Reveal" : "Next colour";
   }
 
@@ -1706,7 +1719,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     if (btn.dataset.simple) { S.simple = btn.dataset.simple === "1"; save(); return renderAll(); }
     if (btn.dataset.relay) { S.relay = btn.dataset.relay === "1"; save(); return renderAll(); }
     if (btn.dataset.coop) { S.coop = btn.dataset.coop === "1"; if (S.coop) S.active = 0; save(); return renderAll(); }
-    if (btn.dataset.giver) { if (S.fphase === "bid") setActive(Number(btn.dataset.giver)); return; }
+    if (btn.dataset.giver) { if (S.fphase === "bid") { S.gset = true; setActive(Number(btn.dataset.giver)); } return; }
     if (btn.dataset.jc) { var jc = J.clues[Number(btn.dataset.jc)]; if (jc) { jc.m = !jStruck(Number(btn.dataset.jc)); renderClues(); } return; }
     if (btn.dataset.steal) { S.steal = btn.dataset.steal === "1"; save(); return renderTimer(); }
     if (btn.dataset.fuse) {
@@ -1752,7 +1765,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       case "bminus1": return useWords(1);
       case "bminus5": return useWords(5);
       case "bplus1": return useWords(-1);
-      case "bres": S.words = S.bid; return renderBudget();
+      case "bres": S.words = S.cbid; return renderBudget();
       case "bidminus": return setBid(S.bid - 1);
       case "bidplus": return setBid(S.bid + 1);
       case "got": return gotIt();
@@ -1790,7 +1803,8 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   document.addEventListener("input", function (e) {
     var id = e.target.id || "", m = /^name([0-3])$/.exec(id), c = /^c([0-3])$/.exec(id);
     if (m) { S.teams[Number(m[1])].name = e.target.value; save(); renderTeams(); renderStage(false); return; }
-    if (id === "bidin" || id === "bidin2") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.words = S.bid; save(); renderBudget(); renderTimer(); } return; }
+    if (id === "bidin") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.cbid = S.bid; S.words = S.bid; save(); renderBudget(); } return; }
+    if (id === "bidin2") { var v2 = parseInt(e.target.value, 10); if (v2 >= 1) { S.cbid = Math.min(99, v2); S.words = S.cbid; renderBudget(); } return; }
     if (c) { S.custom[Number(c[1])] = e.target.value; save(); paint(); renderFive(); }
   });
 
@@ -1856,7 +1870,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     var ti = Number(t.id.slice(1));
     if (relay()) { addScore(ti, 1); save(); renderTeams(); next(); return; }
     if (coop()) return;
-    if (S.mode === "five" && S.fphase !== "bid") return;
+    if (S.mode === "five") { if (S.fphase !== "bid") return; S.gset = true; }
     setActive(ti);
   });
   $("#jin").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addClues(); } });
