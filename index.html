@@ -232,6 +232,9 @@ body[data-mode="hues"] .app { max-width: 1500px; }
 .wsteal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"] .adj { display: flex; }
 .bidin2 { width: 84px; background: var(--bg); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-weight: 800; font-size: 1.4rem; text-align: center; }
+.giver .chip-btn { padding: 12px 20px; font-size: 1.1rem; font-weight: 800; border-width: 2px; }
+.giver.need .chip-btn { border-color: var(--accent, #ffb524); animation: gpulse 1.1s ease-in-out infinite; }
+@keyframes gpulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,181,36,.0) } 50% { box-shadow: 0 0 0 6px rgba(255,181,36,.4); } }
 .giver { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .jclues { width: 100%; max-width: 860px; display: grid; gap: 10px; }
 .jrow { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; }
@@ -512,7 +515,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
           <button class="ghost" id="bres" type="button">Reset count</button>
         </div>
         <div class="brow">
-          <span class="note">Giving the clues:</span>
+          <span class="note">Who gives the clues?</span>
           <span class="giver" id="giver"></span>
         </div>
         <button class="primary" id="fstart" type="button">Start timer</button>
@@ -605,7 +608,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       if (["s", "t", "b"].indexOf(d.level) > -1) S.level = d.level;
       if (["30-60", "60-120", "90-180"].indexOf(d.fuse) > -1) S.fuse = d.fuse;
       if (typeof d.sound === "boolean") S.sound = d.sound;
-      if (d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.cbid = S.bid; S.words = S.bid; }
+      if (d.bidSet && d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.cbid = S.bid; S.words = S.bid; }
       if (typeof d.steal === "boolean") S.steal = d.steal;
       if (typeof d.coop === "boolean") S.coop = d.coop;
       if (typeof d.simple === "boolean") S.simple = d.simple;
@@ -621,7 +624,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     try {
       localStorage.setItem(SAVE, JSON.stringify({
         teams: S.teams, nteams: S.nteams, active: S.active, len: S.len, mode: S.mode, level: S.level,
-        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse, bid: S.bid, steal: S.steal, coop: S.coop, simple: S.simple, relay: S.relay, coopScore: S.coopScore
+        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse, bid: S.bid, bidSet: S.bidSet, steal: S.steal, coop: S.coop, simple: S.simple, relay: S.relay, coopScore: S.coopScore
       }));
     } catch (e) { /* ignore */ }
   }
@@ -1129,6 +1132,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     $("#fstart").disabled = !S.gset;
     $("#fstart").textContent = S.len ? "Start timer" : "Start";
     var g = $("#giver");
+    g.classList.toggle("need", fp === "bid" && !S.gset);
     g.textContent = "";
     for (var i = 0; i < S.nteams; i++) {
       var b = document.createElement("button");
@@ -1830,7 +1834,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   document.addEventListener("input", function (e) {
     var id = e.target.id || "", m = /^name([0-3])$/.exec(id), c = /^c([0-3])$/.exec(id);
     if (m) { S.teams[Number(m[1])].name = e.target.value; save(); renderTeams(); renderStage(false); return; }
-    if (id === "bidin") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.cbid = S.bid; S.words = S.bid; save(); renderBudget(); } return; }
+    if (id === "bidin") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.bidSet = true; S.cbid = S.bid; S.words = S.bid; save(); renderBudget(); } return; }
     if (id === "bidin2") { var v2 = parseInt(e.target.value, 10); if (v2 >= 1) { S.cbid = Math.min(99, v2); S.words = S.cbid; renderBudget(); } return; }
     if (c) { S.custom[Number(c[1])] = e.target.value; save(); paint(); renderFive(); }
   });
