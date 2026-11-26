@@ -293,6 +293,9 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   body[data-mode="just"] #word { font-size: 2rem; }
   body[data-mode="hues"] .btn { min-height: 44px; }
 }
+.more-tools { display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: center; margin-top: 10px; padding: 14px 0 4px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
+.more-tools a { color: var(--muted); text-underline-offset: 3px; }
+.more-tools a:hover, .more-tools a:focus-visible { color: var(--text); }
 </style>
 </head>
 <body>
@@ -428,6 +431,15 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     </section>
 
     <button class="primary big" id="startgame" type="button">Start game</button>
+
+    <!-- Links to the other tools (Setup screen only). Keep in step with https://gdrutz-blip.github.io/random/tools.json -->
+    <footer class="more-tools">
+      <span>More from Mr. Drutz:</span>
+      <a href="https://gdrutz-blip.github.io/random/" target="_blank" rel="noopener">Randomizer</a>
+      <a href="https://gdrutz-blip.github.io/seatingplanner/" target="_blank" rel="noopener">Seating Planner</a>
+      <a href="https://gdrutz-blip.github.io/math-strings/" target="_blank" rel="noopener">Math Strings</a>
+      <a href="https://gdrutz-blip.github.io/drama-generator/" target="_blank" rel="noopener">Drama Scene Builder</a>
+    </footer>
   </div>
 
   <div class="view" id="play" hidden>
