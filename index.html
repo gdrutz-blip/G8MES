@@ -197,9 +197,11 @@ body.editing .adj { display: flex; }
 .blab { color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
 .bnum { font-family: var(--display); font-weight: 800; font-size: 4.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .bnum.low { color: var(--danger); }
-.bbtns { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
+.bbtns { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
 .bbtns .btn { min-height: 72px; font-size: 1.3rem; }
-.bid { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.bid { grid-column: 1 / -1; display: grid; gap: 10px; justify-items: center; }
+.brow { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px 10px; }
+.bid .primary { width: 100%; }
 .bidnum { font-family: var(--display); font-weight: 800; font-size: 1.7rem; min-width: 2ch; text-align: center; }
 .peek { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
 body[data-mode="hues"] .app { max-width: 1500px; }
@@ -239,6 +241,24 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
 .jchip.x { text-decoration: line-through; opacity: .45; border-color: var(--line); }
 .jlist.big .jchip { font-size: clamp(1.8rem, 5vw, 3.4rem); padding: 8px 24px; cursor: default; }
 .actions kbd { display: none; }
+@media (min-width: 900px) {
+  body[data-mode="five"][data-view="play"] .app { max-width: 1400px; }
+  body[data-mode="five"] #play { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; gap: 10px 14px; height: calc(100vh - 32px); align-content: stretch; }
+  body[data-mode="five"] #play > .playbar, body[data-mode="five"] #play > #bar, body[data-mode="five"] #play > #more { grid-column: 1 / -1; }
+  body[data-mode="five"] #stage { grid-column: 1; grid-row: 4 / 6; min-height: 0; padding: 12px 16px; overflow: hidden; }
+  body[data-mode="five"] #budget { grid-column: 2; grid-row: 4; align-self: start; }
+  body[data-mode="five"] #actions { grid-column: 2; grid-row: 5; }
+  body[data-mode="five"] #actions .btn { min-height: clamp(56px, 9vh, 84px); font-size: 1.25rem; }
+  body[data-mode="five"] #board { grid-column: 1 / -1; grid-row: 6; }
+  body[data-mode="five"] .five { margin: 0; max-width: none; flex: 1; min-height: 0; width: 100%; grid-auto-rows: 1fr; gap: 8px; }
+  body[data-mode="five"] .five li { display: flex; min-height: 0; }
+  body[data-mode="five"] .five button { font-size: clamp(1.2rem, 5vh, 2.8rem); padding: 4px 16px 4px 8px; }
+  body[data-mode="five"] .hint { font-size: .95rem; }
+  body[data-mode="five"] .timesup p { font-size: 1.1rem; margin-bottom: 12px; }
+  body[data-mode="five"] .team { padding: 6px 16px; }
+  body[data-mode="five"] .team .score { font-size: 2rem; }
+  body[data-mode="five"] .bnum { font-size: clamp(3rem, 8vh, 4.5rem); }
+}
 .link { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .link.sure { color: var(--danger); }
 
@@ -480,18 +500,21 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     <section class="card budget" id="budget" hidden aria-label="Words left">
       <div class="bleft"><span class="blab" id="blab">Words left</span><span class="bnum" id="bnum">25</span></div>
       <div class="bbtns">
-        <button class="btn" id="bminus5" type="button">−5</button>
         <button class="btn primary" id="bminus1" type="button">−1 word</button>
         <button class="btn" id="bplus1" type="button">+1</button>
       </div>
       <div class="bid">
-        <span class="note">Bid</span>
-        <button class="step" id="bidminus" type="button" aria-label="Lower the bid">−</button>
-        <input class="bidin2" type="number" id="bidin2" min="1" max="99" inputmode="numeric" aria-label="Bid: number of clue words">
-        <button class="step" id="bidplus" type="button" aria-label="Raise the bid">+</button>
-        <span class="note">Giving the clues:</span>
-        <span class="giver" id="giver"></span>
-        <button class="ghost" id="bres" type="button">Reset count</button>
+        <div class="brow">
+          <span class="note">Bid</span>
+          <button class="step" id="bidminus" type="button" aria-label="Lower the bid">−</button>
+          <input class="bidin2" type="number" id="bidin2" min="1" max="99" inputmode="numeric" aria-label="Bid: number of clue words">
+          <button class="step" id="bidplus" type="button" aria-label="Raise the bid">+</button>
+          <button class="ghost" id="bres" type="button">Reset count</button>
+        </div>
+        <div class="brow">
+          <span class="note">Giving the clues:</span>
+          <span class="giver" id="giver"></span>
+        </div>
         <button class="primary" id="fstart" type="button">Start timer</button>
       </div>
     </section>
@@ -1100,7 +1123,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     if (document.activeElement !== $("#bidin2")) $("#bidin2").value = S.cbid;
     $("#bidin2").disabled = fp !== "bid";
     $("#bidminus").disabled = fp !== "bid"; $("#bidplus").disabled = fp !== "bid";
-    ["bminus1", "bminus5", "bplus1"].forEach(function (id) { $("#" + id).disabled = fp !== "live"; });
+    ["bminus1", "bplus1"].forEach(function (id) { $("#" + id).disabled = fp !== "live"; });
     $("#bres").hidden = fp === "bid";
     $("#fstart").hidden = fp !== "bid";
     $("#fstart").disabled = !S.gset;
@@ -1259,7 +1282,12 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   }
 
   /* ---------- 25 Words rounds ---------- */
-  function showWords() { S.fphase = "bid"; S.fmsg = ""; S.left = S.len; pauseTimer(); next(); renderAll(); }
+  function showWords() {
+    S.fphase = "bid"; S.fmsg = ""; S.left = S.len; pauseTimer(); next();
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    renderAll();
+    $("#bidin2").value = S.cbid;
+  }
   function startFive() {
     if (S.fphase !== "bid" || !S.gset) return;
     S.fphase = "live"; S.words = S.cbid; S.left = S.len;
@@ -1763,7 +1791,6 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       case "switch": return setActive(nextTeam());
       case "fsbtn": return fsStart();
       case "bminus1": return useWords(1);
-      case "bminus5": return useWords(5);
       case "bplus1": return useWords(-1);
       case "bres": S.words = S.cbid; return renderBudget();
       case "bidminus": return setBid(S.cbid - 1);
