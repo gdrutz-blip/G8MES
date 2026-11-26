@@ -1766,8 +1766,8 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
       case "bminus5": return useWords(5);
       case "bplus1": return useWords(-1);
       case "bres": S.words = S.cbid; return renderBudget();
-      case "bidminus": return setBid(S.bid - 1);
-      case "bidplus": return setBid(S.bid + 1);
+      case "bidminus": return setBid(S.cbid - 1);
+      case "bidplus": return setBid(S.cbid + 1);
       case "got": return gotIt();
       case "skip": return skip();
       case "startturn": return S.mode === "potato" ? toggleTimer() : S.mode === "five" ? showWords() : startTurn();
