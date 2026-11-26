@@ -1,7 +1,9 @@
 /* G8MES word banks.
    words: single words only (used by Catchphrase and 25 Words). s = simple, t = tricky.
    pic:   drawable items, phrases allowed (Pictionary).
-   taboo: [word, ...five words you can't say]. */
+   taboo: [word, ...five words you can't say].
+   rule:  5 Second Rule prompts, no commas inside a prompt.
+   wave:  Wavelength spectrums written Left|Right, separated by commas. */
 window.G8 = {
   words: {
     "Animals": {
@@ -141,6 +143,58 @@ window.G8 = {
     }
   },
 
+  rule: {
+    "Everyday": {
+      s: `Name 3 things in a kitchen, Name 3 things you wear on your feet, Name 3 things in a backpack, Name 3 things that are round, Name 3 things you do before bed, Name 3 things in a bathroom, Name 3 things that are hot, Name 3 things that are cold, Name 3 things you plug in, Name 3 things in a car, Name 3 things you can sit on, Name 3 things that have wheels, Name 3 things you do in the morning, Name 3 things that smell good, Name 3 things in a garage`,
+      t: `Name 3 things you can do with a paper clip, Name 3 things that need batteries, Name 3 things you find in a junk drawer, Name 3 things you would pack for a camping trip, Name 3 things that are sticky, Name 3 things that make noise at night, Name 3 things you can fold, Name 3 things that are made of glass, Name 3 things in a first aid kit`
+    },
+    "Food & Drink": {
+      s: `Name 3 fruits, Name 3 vegetables, Name 3 breakfast foods, Name 3 pizza toppings, Name 3 things you put on a burger, Name 3 kinds of pasta, Name 3 snacks, Name 3 desserts, Name 3 drinks, Name 3 things that are sweet, Name 3 things that are green and edible, Name 3 foods you eat with your hands, Name 3 types of cereal, Name 3 flavours of ice cream, Name 3 sandwich fillings`,
+      t: `Name 3 foods that start with the letter B, Name 3 spices, Name 3 foods from Italy, Name 3 foods you cook on a barbecue, Name 3 kinds of cheese, Name 3 foods that come in a can, Name 3 things you can make with eggs, Name 3 foods that are sour, Name 3 types of bread`
+    },
+    "Animals": {
+      s: `Name 3 pets, Name 3 farm animals, Name 3 animals that live in the ocean, Name 3 animals with four legs, Name 3 animals that fly, Name 3 animals in the zoo, Name 3 animals with stripes, Name 3 animals that live in Canada, Name 3 animals that are black and white, Name 3 reptiles, Name 3 insects, Name 3 baby animals`,
+      t: `Name 3 animals that live in the Arctic, Name 3 animals that hibernate, Name 3 animals that start with the letter S, Name 3 nocturnal animals, Name 3 animals with horns, Name 3 animals that lay eggs, Name 3 birds that cannot fly, Name 3 animals that live in the desert, Name 3 animals that are endangered`
+    },
+    "School": {
+      s: `Name 3 school subjects, Name 3 things in a classroom, Name 3 things you write with, Name 3 places in a school, Name 3 things you carry to class, Name 3 things in a pencil case, Name 3 things you do in gym class, Name 3 school rules, Name 3 jobs at a school, Name 3 things teachers say, Name 3 things you do at recess`,
+      t: `Name 3 math tools, Name 3 science lab items, Name 3 ways to study for a test, Name 3 punctuation marks, Name 3 types of triangles, Name 3 parts of speech, Name 3 things you find in a library, Name 3 types of writing, Name 3 famous scientists, Name 3 shapes with four sides`
+    },
+    "Sports & Games": {
+      s: `Name 3 sports played with a ball, Name 3 winter sports, Name 3 summer sports, Name 3 board games, Name 3 video games, Name 3 things you do in gym class, Name 3 playground games, Name 3 sports played on ice, Name 3 team sports, Name 3 things you throw, Name 3 things you kick`,
+      t: `Name 3 Olympic sports, Name 3 sports that use a net, Name 3 positions in hockey, Name 3 card games, Name 3 sports with a racket, Name 3 things in a hockey bag, Name 3 sports played in water, Name 3 things you need to play baseball, Name 3 famous Canadian athletes`
+    },
+    "Canada": {
+      s: `Name 3 Canadian provinces, Name 3 Canadian cities, Name 3 things Canada is known for, Name 3 foods Canadians love, Name 3 things you wear in a Canadian winter, Name 3 Canadian animals, Name 3 things on a Canadian flag or coin, Name 3 winter activities`,
+      t: `Name 3 Canadian territories or capitals, Name 3 Canadian lakes or rivers, Name 3 famous Canadians, Name 3 Canadian inventions, Name 3 national parks, Name 3 Canadian TV shows or movies, Name 3 Canadian musicians, Name 3 mountain ranges or landmarks in Canada`
+    },
+    "Fun & Silly": {
+      s: `Name 3 things you would find in a movie theatre, Name 3 things at a birthday party, Name 3 superheroes, Name 3 cartoon characters, Name 3 things kids are scared of, Name 3 things that are yellow, Name 3 things that are red, Name 3 things that are blue, Name 3 things that are loud, Name 3 things that are fast, Name 3 things that are tiny, Name 3 things that are huge, Name 3 things at the beach, Name 3 things at the park, Name 3 things at a campfire`,
+      t: `Name 3 things you would take to a desert island, Name 3 things that start with the letter P, Name 3 songs you know the words to, Name 3 things that are scary but fun, Name 3 words that rhyme with cat, Name 3 things you would find at a fair, Name 3 things you can do with a rope, Name 3 reasons to be late, Name 3 things that are slippery`
+    },
+    "People & Places": {
+      s: `Name 3 jobs, Name 3 places to go on vacation, Name 3 things in a park, Name 3 stores, Name 3 countries, Name 3 kinds of weather, Name 3 types of transportation, Name 3 rooms in a house, Name 3 buildings in a town, Name 3 things you do on the weekend, Name 3 members of a family`,
+      t: `Name 3 countries in Europe, Name 3 world capitals, Name 3 jobs in a hospital, Name 3 jobs that need a uniform, Name 3 famous landmarks, Name 3 oceans or seas, Name 3 languages, Name 3 jobs that work outside, Name 3 continents or deserts`
+    }
+  },
+  wave: {
+    "Everyday": {
+      s: `Cold|Hot, Slow|Fast, Quiet|Loud, Small|Big, Soft|Hard, Cheap|Expensive, Boring|Exciting, Old|New, Short|Tall, Dirty|Clean, Weak|Strong, Easy|Difficult, Light|Heavy, Smooth|Rough, Useless|Useful, Ugly|Beautiful, Scary|Safe, Dull|Shiny, Dry|Wet, Sour|Sweet`,
+      t: `Overrated|Underrated, Bad habit|Good habit, Normal|Weird, Embarrassing|Impressive, Wasteful|Necessary, Unhealthy|Healthy, Rare|Common, Private|Public, Messy|Organized, Lazy|Hardworking`
+    },
+    "School": {
+      s: `Boring class|Fun class, Easy subject|Hard subject, Bad homework|Good homework, Mean teacher|Nice teacher, Quiet place|Loud place, Smart|Silly, Bad school lunch|Good school lunch, Worst day of school|Best day of school, Useless school supply|Useful school supply`,
+      t: `Test|Project, Group work|Solo work, Bad excuse|Good excuse, Normal grade|Amazing grade, Tiny assignment|Huge assignment, Worst subject|Best subject, Bad study spot|Good study spot, Worst place to sit|Best place to sit`
+    },
+    "Food & Fun": {
+      s: `Gross food|Delicious food, Bad movie|Good movie, Boring game|Fun game, Bad pizza topping|Good pizza topping, Healthy snack|Junk food, Cold drink|Hot drink, Bad song|Great song, Easy sport|Hard sport, Scary movie|Funny movie, Bad pet|Good pet, Worst weather|Best weather, Bad gift|Good gift`,
+      t: `Boring hobby|Exciting hobby, Bad superpower|Good superpower, Worst chore|Best chore, Underrated food|Overrated food, Bad vacation|Great vacation, Weird animal|Normal animal, Worst job|Best job, Bad celebrity|Good celebrity, Worst holiday|Best holiday, Bad invention|Great invention`
+    },
+    "Feelings & Ideas": {
+      s: `Sad|Happy, Nervous|Calm, Bored|Excited, Angry|Peaceful, Tired|Energetic, Shy|Outgoing, Brave|Scared, Rude|Polite, Lazy|Hardworking, Honest|Sneaky, Kind|Mean, Lucky|Unlucky`,
+      t: `Bad idea|Good idea, Worst fear|Biggest dream, Forgettable|Memorable, Fair|Unfair, Risky|Safe, Silly|Serious, Temporary|Permanent, Realistic|Unrealistic`
+    }
+  },
   taboo: {
     s: [
       ["Snowman","snow","winter","carrot","ball","Frosty"],

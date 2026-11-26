@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  /* Layout: one big word stage on top, then the timer and 2-4 team cards in a scoreboard.
+  /* Two screens: Setup (game, teams, words, timer) and a simple Play screen (word, team, big buttons, scores).
      Colours below are the Midnight default; the Colours panel rewrites them at runtime. */
   --bg: #0e1a2b;
   --panel: #162740;
@@ -91,15 +91,15 @@ h1 { font-family: var(--display); font-weight: 800; font-size: 1.7rem; margin: 0
 .chip-btn.mine { border-style: dashed; color: var(--text); }
 
 .stage {
-  position: relative; background: var(--panel); border: 2px solid var(--team); border-radius: 22px;
-  min-height: clamp(240px, 40vh, 440px); padding: 20px 24px 28px;
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center;
+  position: relative; background: var(--panel); border: 3px solid var(--team); border-radius: 24px;
+  min-height: clamp(280px, 50vh, 560px); padding: 24px 28px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
   transition: border-color .2s;
 }
-.stage-top { position: absolute; top: 14px; left: 18px; right: 18px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 0.85rem; }
-.meta { color: var(--muted); font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
-.upnow { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
-.upnow::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--team); }
+.meta { display: none; }
+.playbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 10px; }
+.playbar .right { display: flex; gap: 8px; align-items: center; justify-content: flex-end; }
+.upnow { justify-self: center; text-align: center; font-family: var(--display); font-weight: 800; font-size: clamp(1.2rem, 3.2vw, 2.2rem); padding: 6px 24px; border-radius: 999px; background: var(--team); color: var(--team-ink); transition: background .2s; }
 .word {
   font-family: var(--display); font-weight: 800; line-height: 1.04; letter-spacing: -0.02em;
   font-size: clamp(2.6rem, 10vw, 7.5rem); text-wrap: balance; overflow-wrap: anywhere; margin-top: 18px;
@@ -135,90 +135,124 @@ h1 { font-family: var(--display); font-weight: 800; font-size: 1.7rem; margin: 0
 .stage.boom { border-color: var(--danger); }
 @keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 50% { box-shadow: 0 0 30px 2px var(--team); } }
 
-.actions { display: grid; grid-template-columns: 1fr 1.6fr; gap: 12px; }
+.actions { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
 .actions.single { grid-template-columns: 1fr; }
-.btn { min-height: 68px; border-radius: 16px; border: 2px solid var(--line); background: var(--panel); font-size: 1.3rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.btn { min-height: 88px; border-radius: 18px; border: 2px solid var(--line); background: var(--panel); font-size: 1.5rem; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 12px; }
 .btn:hover:not(:disabled) { border-color: var(--muted); }
 .btn.primary, .primary { background: var(--team); border-color: var(--team); color: var(--team-ink); }
 .btn:disabled { opacity: .35; cursor: not-allowed; }
 .primary { border-radius: 14px; padding: 14px 28px; font-size: 1.2rem; font-weight: 700; border: 2px solid var(--team); }
+.primary.big { width: 100%; min-height: 80px; font-size: 1.7rem; border-radius: 20px; }
 kbd { font-family: var(--body); font-size: 0.75rem; font-weight: 500; padding: 2px 8px; border-radius: 6px; border: 1.5px solid currentColor; opacity: .65; }
 
-.board { display: grid; gap: 12px; align-items: stretch; }
-.board.n2 { grid-template-columns: 1fr minmax(250px, 310px) 1fr; grid-template-areas: "t0 timer t1"; }
-.board.n3 { grid-template-columns: repeat(3, 1fr); grid-template-areas: "timer timer timer" "t0 t1 t2"; }
-.board.n4 { grid-template-columns: repeat(4, 1fr); grid-template-areas: "timer timer timer timer" "t0 t1 t2 t3"; }
-#t0 { grid-area: t0; --c: var(--t0); --c-ink: var(--t0-ink); }
-#t1 { grid-area: t1; --c: var(--t1); --c-ink: var(--t1-ink); }
-#t2 { grid-area: t2; --c: var(--t2); --c-ink: var(--t2-ink); }
-#t3 { grid-area: t3; --c: var(--t3); --c-ink: var(--t3-ink); }
-.timer { grid-area: timer; }
-.board:not(.n2) .timer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 24px; }
-.board:not(.n2) .bar { flex: 1 1 200px; }
-.board:not(.n2) .timer-row .main { min-width: 130px; }
-.team.active { border-color: var(--c); }
-.team input[type="text"] { width: 100%; min-width: 0; background: transparent; border: 0; border-bottom: 1.5px dashed var(--line); color: var(--c); font-family: var(--display); font-weight: 800; font-size: 1.5rem; padding: 2px 0; }
-.team input::placeholder { color: var(--c); opacity: .6; }
-.team input:focus-visible { outline-offset: 4px; }
-.score { font-family: var(--display); font-weight: 800; font-size: clamp(3.5rem, 9vw, 5.5rem); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
-.team-row { display: flex; gap: 8px; align-items: center; }
-.step { width: 48px; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; font-size: 1.5rem; font-weight: 700; line-height: 1; flex: none; }
-.step:hover { border-color: var(--c); color: var(--c); }
-.up-btn { flex: 1; min-width: 0; height: 48px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); font-weight: 500; }
-.up-btn:hover { border-color: var(--c); color: var(--text); }
-.team.active .up-btn { background: var(--c); border-color: var(--c); color: var(--c-ink); font-weight: 700; cursor: default; }
+.view { display: flex; flex-direction: column; gap: 14px; }
+.modegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.modegrid .mode { border-radius: 16px; padding: 14px 16px; text-align: left; display: flex; flex-direction: column; gap: 2px; font-size: 1.2rem; font-weight: 700; }
+.modegrid .mode small { font-weight: 400; font-size: .85rem; opacity: .85; }
+.trow { display: flex; align-items: center; gap: 12px; }
+.trow input[type="text"] { flex: 1; min-width: 0; background: var(--bg); border: 1.5px solid var(--line); border-radius: 10px; padding: 10px 12px; color: var(--c); font-family: var(--display); font-weight: 800; font-size: 1.3rem; }
+.trow input[type="text"]::placeholder { color: var(--c); opacity: .55; }
+.trow input[type="color"] { width: 52px; height: 42px; padding: 0; border: 2px solid var(--line); border-radius: 10px; background: transparent; cursor: pointer; flex: none; }
+.trow .rs { color: var(--muted); font-size: .9rem; min-width: 5.5em; text-align: right; }
+.trow:nth-of-type(1) { --c: var(--t0); }
+#trow0 { --c: var(--t0); } #trow1 { --c: var(--t1); } #trow2 { --c: var(--t2); } #trow3 { --c: var(--t3); }
+.more { gap: 12px; }
+.more .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 
-.clock { font-family: var(--display); font-weight: 800; font-size: 4rem; line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.scorebar { display: grid; gap: 10px; grid-template-columns: repeat(2, 1fr); }
+.scorebar.n3 { grid-template-columns: repeat(3, 1fr); }
+.scorebar.n4 { grid-template-columns: repeat(4, 1fr); }
+.team { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 10px 18px; border-radius: 16px; border: 2px solid var(--line); background: var(--panel); }
+#t0 { --c: var(--t0); --c-ink: var(--t0-ink); }
+#t1 { --c: var(--t1); --c-ink: var(--t1-ink); }
+#t2 { --c: var(--t2); --c-ink: var(--t2-ink); }
+#t3 { --c: var(--t3); --c-ink: var(--t3-ink); }
+.team .tn { font-family: var(--display); font-weight: 800; font-size: 1.3rem; color: var(--c); overflow-wrap: anywhere; min-width: 0; }
+.team .score { font-family: var(--display); font-weight: 800; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.team.active { background: var(--c); border-color: var(--c); color: var(--c-ink); }
+.team.active .tn { color: var(--c-ink); }
+.adj { display: none; gap: 8px; flex: 1 1 100%; justify-content: center; }
+body.editing .adj { display: flex; }
+.step { width: 52px; height: 44px; border-radius: 12px; border: 1.5px solid currentColor; background: transparent; font-size: 1.5rem; font-weight: 700; line-height: 1; }
+
+.clock { font-family: var(--display); font-weight: 800; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; }
 .clock.low { color: var(--danger); }
-.bar { height: 8px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.clock.round { font-size: 1rem; color: var(--muted); }
+.bar { height: 10px; border-radius: 99px; background: var(--line); overflow: hidden; }
 .bar > i { display: block; height: 100%; width: 100%; background: var(--team); transition: width .25s linear; }
 .bar.low > i { background: var(--danger); }
-.timer .seg { justify-content: center; }
-.timer .seg button { padding: 5px 12px; font-size: 0.9rem; }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
-.timer-row { display: flex; gap: 6px; }
-.timer-row button { white-space: nowrap; font-size: 0.9rem; }
-.timer-row .main { flex: 1; height: 48px; border-radius: 12px; background: var(--text); border: 0; color: var(--bg); font-weight: 700; }
-.timer-row .small { height: 48px; padding: 0 10px; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); }
-.timer-row .small:hover { border-color: var(--muted); color: var(--text); }
 
-footer { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; color: var(--muted); font-size: 0.9rem; }
-footer .keys { margin-left: auto; }
+.seg input[type="number"] { width: 92px; background: var(--bg); color: var(--text); border: 1.5px solid var(--line); border-radius: 10px; padding: 8px 10px; font: inherit; font-weight: 700; }
+.word.prompt, .word.prompt[data-size] { font-size: clamp(1.8rem, 5.2vw, 3.8rem); margin-top: 0; }
+.fivesec { width: clamp(150px, 22vw, 220px); aspect-ratio: 1; border-radius: 50%; border: 8px solid var(--team); background: var(--bg); color: var(--text); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 0 12px; }
+.fivesec .num { font-family: var(--display); font-weight: 800; font-size: clamp(4rem, 9vw, 6.5rem); line-height: 1; }
+.fivesec .lab { font-size: .85rem; color: var(--muted); font-weight: 500; line-height: 1.2; }
+.fivesec[data-state="run"] { background: var(--team); color: var(--team-ink); animation: glow 1s ease-in-out infinite; }
+.fivesec[data-state="run"] .lab { color: var(--team-ink); }
+.fivesec[data-state="done"] { border-color: var(--danger); }
+.fivesec[data-state="done"] .num { color: var(--danger); }
+.budget { display: grid; grid-template-columns: auto 1fr; gap: 10px 20px; align-items: center; }
+.bleft { display: flex; flex-direction: column; align-items: center; min-width: 150px; }
+.blab { color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .8rem; }
+.bnum { font-family: var(--display); font-weight: 800; font-size: 4.5rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.bnum.low { color: var(--danger); }
+.bbtns { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
+.bbtns .btn { min-height: 72px; font-size: 1.3rem; }
+.bid { grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.bidnum { font-family: var(--display); font-weight: 800; font-size: 1.7rem; min-width: 2ch; text-align: center; }
+.peek { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+body[data-mode="hues"] .app { max-width: 1500px; }
+.hbar, .wbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.hphase { font-family: var(--display); font-weight: 800; font-size: 1.5rem; }
+.hnote { color: var(--muted); flex: 1 1 240px; }
+.hswatch { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; font-size: 1.6rem; }
+.hswatch i { width: 90px; height: 56px; border-radius: 10px; border: 3px solid var(--text); display: block; }
+.hgrid { display: grid; grid-template-columns: 1.6em repeat(30, 1fr); grid-auto-rows: clamp(20px, 3.4vh, 38px); gap: 1px; user-select: none; -webkit-user-select: none; }
+.hlab { display: grid; place-items: center; font-size: .7rem; color: var(--muted); font-weight: 700; }
+.hc { position: relative; cursor: pointer; border-radius: 2px; }
+.hc:hover { outline: 2px solid var(--text); z-index: 1; }
+.hc.tgt { outline: 4px solid #fff; box-shadow: 0 0 0 7px #000; z-index: 3; }
+.mk { position: absolute; width: 52%; height: 52%; border-radius: 50%; display: grid; place-items: center; font-size: .62rem; font-weight: 800; border: 2px solid #000; z-index: 2; pointer-events: none; }
+.mk.p0 { left: 0; top: 0; } .mk.p1 { right: 0; top: 0; } .mk.p2 { left: 0; bottom: 0; } .mk.p3 { right: 0; bottom: 0; }
+.mk.solo { left: 50%; top: 50%; transform: translate(-50%, -50%); width: 86%; height: 86%; font-size: .8rem; }
+.wstage { background: var(--panel); border: 2px solid var(--line); border-radius: 22px; padding: 16px 16px 20px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+#wsvg { width: min(100%, 760px); height: auto; touch-action: none; cursor: pointer; display: block; }
+.wlabels { width: min(100%, 760px); display: flex; justify-content: space-between; gap: 12px; }
+.wl, .wr { font-family: var(--display); font-weight: 800; font-size: clamp(1.3rem, 3.4vw, 2.5rem); padding: 8px 18px; border-radius: 14px; border: 3px solid var(--line); background: var(--bg); text-align: center; }
+.wl { border-color: var(--t1); } .wr { border-color: var(--t0); text-align: right; }
+.wctl { display: grid; grid-template-columns: 1fr 1.4fr 1fr 2fr; gap: 10px; }
+.wctl .btn { min-height: 72px; }
+.wctl .ghost { min-height: 72px; font-size: 1.1rem; }
+.wsteal { display: grid; gap: 10px; text-align: center; }
+.wsteal p { margin: 0; font-size: 1.3rem; font-weight: 700; }
+.wsteal .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .link { background: none; border: 0; padding: 0; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .link.sure { color: var(--danger); }
 
 @media (max-width: 760px) {
-  .board.n2 { grid-template-columns: 1fr 1fr; grid-template-areas: "timer timer" "t0 t1"; }
-  .board.n3 { grid-template-columns: 1fr 1fr; grid-template-areas: "timer timer" "t0 t1" "t2 t2"; }
-  .board.n4 { grid-template-columns: 1fr 1fr; grid-template-areas: "timer timer" "t0 t1" "t2 t3"; }
-  .board:not(.n2) .timer { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
-  .actions { grid-template-columns: 1fr 1fr; }
+  .scorebar.n3, .scorebar.n4 { grid-template-columns: 1fr 1fr; }
+  .playbar { grid-template-columns: auto 1fr; }
+  .playbar .upnow { grid-column: 1 / -1; grid-row: 2; }
+  .actions { grid-template-columns: 1fr 1.6fr; }
   .actions.single { grid-template-columns: 1fr; }
-  .stage { padding: 44px 14px 24px; }
-  footer .keys { display: none; }
+  .stage { padding: 20px 14px; }
 }
-@media (hover: none) { kbd, footer .keys { display: none; } }
+@media (hover: none) { kbd, #keys { display: none; } }
 @media (prefers-reduced-motion: reduce) { .pop, .stage.live { animation: none; } .bar > i { transition: none; } }
 </style>
 </head>
 <body>
 <div class="app">
-  <header>
-    <h1>G8MES</h1>
-    <nav class="modes" aria-label="Game">
-      <button class="mode" data-mode="potato" aria-pressed="true">Catchphrase</button>
-      <button class="mode" data-mode="catch" aria-pressed="false">Word Generator</button>
-      <button class="mode" data-mode="five" aria-pressed="false">25 Words</button>
-      <button class="mode" data-mode="taboo" aria-pressed="false">Taboo</button>
-      <button class="mode" data-mode="pic" aria-pressed="false">Pictionary</button>
-      <button class="mode" data-mode="char" aria-pressed="false">Charades</button>
-    </nav>
-    <div class="hbtns">
-      <button class="ghost" id="listbtn" type="button" aria-expanded="false" aria-controls="listpanel">My lists</button>
-      <button class="ghost" id="colbtn" type="button" aria-expanded="false" aria-controls="colpanel">Colours</button>
-      <button class="ghost" id="fs" type="button">Fullscreen</button>
-    </div>
-  </header>
+  <div class="view" id="setup">
+    <header>
+      <h1>G8MES</h1>
+      <div class="hbtns">
+        <button class="ghost" id="listbtn" type="button" aria-expanded="false" aria-controls="listpanel">My lists</button>
+        <button class="ghost" id="colbtn" type="button" aria-expanded="false" aria-controls="colpanel">Colours</button>
+        <button class="ghost" id="fs" type="button">Fullscreen</button>
+      </div>
+    </header>
 
   <section class="card lists" id="listpanel" hidden aria-label="My word lists">
     <h2>My word lists</h2>
@@ -236,92 +270,203 @@ footer .keys { margin-left: auto; }
     <p class="note">Your lists show up as dashed buttons in every game except where they have nothing for it (Taboo only shows lists with cards).</p>
   </section>
 
-  <section class="card colours" id="colpanel" hidden aria-label="Colours">
-    <h2>Colour scheme</h2>
-    <div class="themes" id="themes"></div>
-    <h2>Team colours</h2>
-    <div class="pickers">
-      <label id="pk0">Team 1 <input type="color" id="c0" value="#ffb627" aria-label="Team 1 colour"></label>
-      <label id="pk1">Team 2 <input type="color" id="c1" value="#41c7e8" aria-label="Team 2 colour"></label>
-      <label id="pk2">Team 3 <input type="color" id="c2" value="#7be495" aria-label="Team 3 colour"></label>
-      <label id="pk3">Team 4 <input type="color" id="c3" value="#ff7eb6" aria-label="Team 4 colour"></label>
-      <button class="ghost" id="cres" type="button">Use scheme colours</button>
-    </div>
-  </section>
+    <section class="card colours" id="colpanel" hidden aria-label="Colours">
+      <h2>Colour scheme</h2>
+      <div class="themes" id="themes"></div>
+      <div class="pickers">
+        <button class="ghost" id="cres" type="button">Use scheme colours</button>
+        <span class="note">To change one team's colour, use the colour box next to its name below.</span>
+      </div>
+    </section>
 
-  <div class="filters">
-    <div class="seg level" id="level" role="group" aria-label="Difficulty">
-      <button type="button" data-level="s" aria-pressed="false">Simple</button>
-      <button type="button" data-level="t" aria-pressed="false">Tricky</button>
-      <button type="button" data-level="b" aria-pressed="true">Both</button>
-    </div>
-    <div class="seg teamsel" id="teamsel" role="group" aria-label="Number of teams">
-      <span class="lbl">Teams</span>
-      <button type="button" data-n="2" aria-pressed="true">2</button>
-      <button type="button" data-n="3" aria-pressed="false">3</button>
-      <button type="button" data-n="4" aria-pressed="false">4</button>
-    </div>
-    <div class="chips" id="filters" role="group" aria-label="Category"></div>
-  </div>
+    <section class="card">
+      <h2>1 · Pick a game</h2>
+      <nav class="modegrid" aria-label="Game">
+        <button class="mode" data-mode="potato" aria-pressed="true">Catchphrase<small>Secret timer, pass it on</small></button>
+        <button class="mode" data-mode="catch" aria-pressed="false">Word Generator<small>One word at a time</small></button>
+        <button class="mode" data-mode="five" aria-pressed="false">25 Words<small>Five words per card</small></button>
+        <button class="mode" data-mode="taboo" aria-pressed="false">Taboo<small>Don't say the listed words</small></button>
+        <button class="mode" data-mode="pic" aria-pressed="false">Pictionary<small>Draw it</small></button>
+        <button class="mode" data-mode="char" aria-pressed="false">Charades<small>Act it out</small></button>
+        <button class="mode" data-mode="rule" aria-pressed="false">5 Second Rule<small>Name 3 things in 5 seconds</small></button>
+        <button class="mode" data-mode="just" aria-pressed="false">Just One<small>One-word clues, duplicates out</small></button>
+        <button class="mode" data-mode="hues" aria-pressed="false">Hues and Clues<small>Find the colour on the grid</small></button>
+        <button class="mode" data-mode="wave" aria-pressed="false">Wavelength<small>Aim the needle at the target</small></button>
+      </nav>
+      <p class="note" id="modeblurb"></p>
+    </section>
 
-  <section class="stage" id="stage">
-    <div class="stage-top">
-      <span class="meta" id="meta"></span>
-      <span class="upnow" id="upnow"></span>
-    </div>
-    <div class="word" id="word"></div>
-    <ol class="five" id="five" hidden></ol>
-    <p class="hint" id="hint"></p>
-    <div class="taboo" id="taboo" hidden>
-      <span class="label">Don't say</span>
-      <ul id="tlist"></ul>
-    </div>
-    <div class="timesup" id="timesup" hidden>
-      <div class="big" id="bigmsg">Time's up!</div>
-      <p id="nextup"></p>
-      <button class="primary" id="startturn" type="button">Start turn</button>
-    </div>
-  </section>
+    <section class="card">
+      <h2>2 · Teams</h2>
+      <div class="seg teamsel" id="teamsel" role="group" aria-label="Number of teams">
+        <span class="lbl">How many</span>
+        <button type="button" data-n="2" aria-pressed="true">2</button>
+        <button type="button" data-n="3" aria-pressed="false">3</button>
+        <button type="button" data-n="4" aria-pressed="false">4</button>
+      </div>
+      <div class="trow" id="trow0"><input id="name0" type="text" maxlength="14" placeholder="Team 1" aria-label="Team 1 name" autocomplete="off"><input type="color" id="c0" value="#ffb627" aria-label="Team 1 colour"><span class="rs" id="rs0"></span></div>
+      <div class="trow" id="trow1"><input id="name1" type="text" maxlength="14" placeholder="Team 2" aria-label="Team 2 name" autocomplete="off"><input type="color" id="c1" value="#41c7e8" aria-label="Team 2 colour"><span class="rs" id="rs1"></span></div>
+      <div class="trow" id="trow2"><input id="name2" type="text" maxlength="14" placeholder="Team 3" aria-label="Team 3 name" autocomplete="off"><input type="color" id="c2" value="#7be495" aria-label="Team 3 colour"><span class="rs" id="rs2"></span></div>
+      <div class="trow" id="trow3"><input id="name3" type="text" maxlength="14" placeholder="Team 4" aria-label="Team 4 name" autocomplete="off"><input type="color" id="c3" value="#ff7eb6" aria-label="Team 4 colour"><span class="rs" id="rs3"></span></div>
+      <div><button class="link" type="button" data-reset="1">Reset scores</button></div>
+    </section>
 
-  <div class="actions" id="actions">
-    <button class="btn" id="skip" type="button"><span id="skiplabel">Skip</span> <kbd id="skipkey">N</kbd></button>
-    <button class="btn primary" id="got" type="button"><span id="gotlabel">Got it</span> <kbd>Space</kbd></button>
-  </div>
+    <section class="card" id="wordscard">
+      <h2>3 · Words</h2>
+      <div class="filters">
+        <div class="seg level" id="level" role="group" aria-label="Difficulty">
+          <span class="lbl">Difficulty</span>
+          <button type="button" data-level="s" aria-pressed="false">Simple</button>
+          <button type="button" data-level="t" aria-pressed="false">Tricky</button>
+          <button type="button" data-level="b" aria-pressed="true">Both</button>
+        </div>
+        <div class="chips" id="filters" role="group" aria-label="Category"></div>
+      </div>
+    </section>
 
-  <section class="board n2" id="board" aria-label="Scoreboard and timer">
-    <div class="card team" id="t0"></div>
-    <div class="card team" id="t1"></div>
-    <div class="card team" id="t2"></div>
-    <div class="card team" id="t3"></div>
-    <div class="card timer" id="timer">
-      <div class="clock" id="clock">1:00</div>
-      <div class="bar" id="bar"><i id="barfill"></i></div>
+    <section class="card" id="timercard">
+      <h2>4 · Timer</h2>
       <div class="seg" id="seg" role="group" aria-label="Turn length">
+        <span class="lbl">Turn length</span>
         <button type="button" data-len="30" aria-pressed="false">30s</button>
         <button type="button" data-len="45" aria-pressed="false">45s</button>
         <button type="button" data-len="60" aria-pressed="true">60s</button>
         <button type="button" data-len="90" aria-pressed="false">90s</button>
       </div>
       <div class="seg" id="fuseseg" role="group" aria-label="Secret fuse length" hidden>
+        <span class="lbl">Secret fuse</span>
         <button type="button" data-fuse="30-60" aria-pressed="false">30–60s</button>
         <button type="button" data-fuse="60-120" aria-pressed="true">60–120s</button>
         <button type="button" data-fuse="90-180" aria-pressed="false">90–180s</button>
       </div>
-      <p class="note" id="fusenote" hidden>Secret fuse. Nobody knows when it blows.</p>
-      <div class="timer-row">
-        <button class="main" id="tstart" type="button">Start timer</button>
-        <button class="small" id="treset" type="button">Reset</button>
-        <button class="small" id="tsound" type="button" aria-pressed="true">Sound on</button>
+      <p class="note" id="fusenote" hidden>The fuse is random within this range, and nobody knows when it blows.</p>
+      <div class="seg" id="bidrow" hidden>
+        <span class="lbl">Words to start (the bid)</span>
+        <input type="number" id="bidin" min="1" max="99" value="25" inputmode="numeric" aria-label="Starting number of words">
+      </div>
+    </section>
+
+    <section class="card" id="optcard" hidden>
+      <h2>4 · Options</h2>
+      <div class="seg" id="stealrow" role="group" aria-label="Steal rule">
+        <span class="lbl">Steal (other team guesses left or right)</span>
+        <button type="button" data-steal="1" aria-pressed="true">On</button>
+        <button type="button" data-steal="0" aria-pressed="false">Off</button>
+      </div>
+      <p class="note">Scoring: bullseye 4, close 3, near 2. With steal on, the next team gets 1 point for calling left or right correctly.</p>
+    </section>
+
+    <button class="primary big" id="startgame" type="button">Start game</button>
+  </div>
+
+  <div class="view" id="play" hidden>
+    <div class="playbar">
+      <button class="ghost" id="tosetup" type="button">← Setup</button>
+      <div class="upnow" id="upnow"></div>
+      <div class="right">
+        <span class="clock" id="clock">1:00</span>
+        <button class="ghost" id="tstart" type="button">Pause</button>
+        <button class="ghost" id="morebtn" type="button" aria-expanded="false" aria-controls="more" aria-label="More controls">⋯</button>
       </div>
     </div>
-  </section>
+    <div class="bar" id="bar"><i id="barfill"></i></div>
 
-  <footer>
-    <span id="left"></span>
-    <button class="link" id="reshuffle" type="button">Reshuffle deck</button>
-    <button class="link" id="resetscores" type="button">Reset scores</button>
-    <span class="keys" id="keys"></span>
-  </footer>
+    <section class="card more" id="more" hidden aria-label="More controls">
+      <div class="row">
+        <button class="ghost" id="tsound" type="button" aria-pressed="true">Sound on</button>
+        <button class="ghost" id="editscores" type="button">Fix scores</button>
+        <button class="ghost" id="switch" type="button">Switch team</button>
+        <button class="ghost" id="treset" type="button">Restart</button>
+      </div>
+      <div class="row">
+        <span class="note" id="left"></span>
+        <button class="link" id="reshuffle" type="button">Reshuffle deck</button>
+        <button class="link" type="button" data-reset="1">Reset scores</button>
+      </div>
+      <div class="note" id="keys"></div>
+    </section>
+
+    <section class="stage" id="stage">
+      <span class="meta" id="meta"></span>
+      <div class="word" id="word"></div>
+      <ol class="five" id="five" hidden></ol>
+      <button class="fivesec" id="fsbtn" type="button" data-state="idle" hidden aria-live="polite"><span class="num" id="fsnum">5</span><span class="lab" id="fslab">Tap to start</span></button>
+      <p class="hint" id="hint" hidden></p>
+      <button class="ghost peek" id="peekbtn" type="button" hidden>Hold to peek</button>
+      <div class="taboo" id="taboo" hidden>
+        <span class="label">Don't say</span>
+        <ul id="tlist"></ul>
+      </div>
+      <div class="timesup" id="timesup" hidden>
+        <div class="big" id="bigmsg">Time's up!</div>
+        <p id="nextup"></p>
+        <button class="primary" id="startturn" type="button">Start turn</button>
+      </div>
+    </section>
+
+    <div class="view" id="hues" hidden>
+      <div class="hbar">
+        <div class="hphase" id="hphase">Clue 1 · one word</div>
+        <div class="hswatch" id="hswatch" hidden><i id="hsw"></i><span id="hsl"></span></div>
+        <div class="hnote" id="hnote"></div>
+        <button class="ghost peek" id="hpeek" type="button">Hold to peek</button>
+        <button class="primary" id="hnext" type="button">Next</button>
+      </div>
+      <div class="hgrid" id="hgrid" aria-label="Colour grid"></div>
+    </div>
+
+    <div class="view" id="wave" hidden>
+      <div class="wbar">
+        <div class="hphase" id="wphase">Guess</div>
+        <div class="hnote" id="wnote"></div>
+      </div>
+      <div class="wstage">
+        <svg id="wsvg" viewBox="0 0 440 250" role="img" aria-label="Dial"></svg>
+        <div class="wlabels"><span class="wl" id="wl"></span><span class="wr" id="wr"></span></div>
+      </div>
+      <div class="wctl" id="wctl">
+        <button class="btn" id="wleft" type="button" aria-label="Move needle left">◀</button>
+        <button class="ghost peek" id="wpeek" type="button">Hold to peek</button>
+        <button class="btn" id="wright" type="button" aria-label="Move needle right">▶</button>
+        <button class="btn primary" id="wgo" type="button">Lock in</button>
+      </div>
+      <div class="wsteal" id="wsteal" hidden>
+        <p id="wstealtxt"></p>
+        <div class="row2">
+          <button class="btn" id="wstealL" type="button">◀ Left of needle</button>
+          <button class="btn" id="wstealR" type="button">Right of needle ▶</button>
+        </div>
+      </div>
+    </div>
+
+    <section class="card budget" id="budget" hidden aria-label="Words left">
+      <div class="bleft"><span class="blab" id="blab">Words left</span><span class="bnum" id="bnum">25</span></div>
+      <div class="bbtns">
+        <button class="btn" id="bminus5" type="button">−5</button>
+        <button class="btn primary" id="bminus1" type="button">−1 word</button>
+        <button class="btn" id="bplus1" type="button">+1</button>
+      </div>
+      <div class="bid">
+        <span class="note">Bid</span>
+        <button class="step" id="bidminus" type="button" aria-label="Lower the bid">−</button>
+        <span class="bidnum" id="bidnum">25</span>
+        <button class="step" id="bidplus" type="button" aria-label="Raise the bid">+</button>
+        <button class="ghost" id="bres" type="button">Reset count</button>
+      </div>
+    </section>
+
+    <div class="actions" id="actions">
+      <button class="btn" id="skip" type="button"><span id="skiplabel">Skip</span> <kbd id="skipkey">N</kbd></button>
+      <button class="btn primary" id="got" type="button"><span id="gotlabel">Got it</span> <kbd>Space</kbd></button>
+    </div>
+
+    <section class="scorebar n2" id="board" aria-label="Scores">
+      <div class="team" id="t0"></div>
+      <div class="team" id="t1"></div>
+      <div class="team" id="t2"></div>
+      <div class="team" id="t3"></div>
+    </section>
+  </div>
 </div>
 
 <script src="words.js"></script>
@@ -329,7 +474,7 @@ footer .keys { margin-left: auto; }
 (function () {
   "use strict";
 
-  var G = window.G8 || { words: {}, pic: {}, charades: {}, taboo: { s: [], t: [] } };
+  var G = window.G8 || { words: {}, pic: {}, charades: {}, rule: {}, wave: {}, taboo: { s: [], t: [] } };
 
   var THEMES = [
     { id: "midnight", name: "Midnight", bg: "#0e1a2b", panel: "#162740", line: "#2a4163", text: "#f5f2ea", muted: "#9db0c8", danger: "#ff6b5e", scheme: "dark", t: ["#ffb627", "#41c7e8", "#7be495", "#ff7eb6"] },
@@ -340,13 +485,19 @@ footer .keys { margin-left: auto; }
     { id: "contrast", name: "High contrast", bg: "#000000", panel: "#101010", line: "#6b6b6b", text: "#ffffff", muted: "#d0d0d0", danger: "#ff5252", scheme: "dark", t: ["#ffd400", "#00e5ff", "#ff4dff", "#9dff00"] }
   ];
 
-  var MODES = { potato: "Catchphrase", catch: "Word Generator", five: "25 Words", taboo: "Taboo", pic: "Pictionary", char: "Charades" };
+  var MODES = { potato: "Catchphrase", catch: "Word Generator", five: "25 Words", taboo: "Taboo", pic: "Pictionary", char: "Charades", rule: "5 Second Rule", just: "Just One", hues: "Hues and Clues", wave: "Wavelength" };
+  var NOTIMER = { rule: 1, just: 1, hues: 1, wave: 1 };
   var HINTS = {
-    potato: "Describe it. Don't say the word. Get it right to pass the potato.",
+    potato: "Describe the word without saying it. Get it right to pass it on. Whoever is up when the buzzer goes loses the round.",
     catch: "Describe it. Don't say the word.",
-    five: "Get your team to say all five with 25 words or fewer.",
+    five: "Get your team to say all five words in as few words as your bid. The counter tracks how many are left.",
+    taboo: "Describe it without saying the word or any of the listed words.",
     pic: "Draw it. No letters, numbers or talking.",
-    char: "Act it out. No talking."
+    char: "Act it out. No talking.",
+    rule: "Give 3 answers before the 5 seconds run out. Tap the circle to start.",
+    just: "The guesser looks away. Everyone else peeks at the word, then each team writes one clue word. Matching clues get crossed out. Then the guesser guesses.",
+    hues: "One person peeks at the secret colour and gives a one-word clue. Teams place markers on the grid. Then a two-word clue, and teams can move. Closest marker scores 3, next ring 2, next 1.",
+    wave: "The psychic peeks at where the target is and gives a clue for the spectrum. The team moves the needle to guess."
   };
   var SAVE = "g8mes.v1";
   var MAXTEAMS = 4;
@@ -354,7 +505,7 @@ footer .keys { margin-left: auto; }
   var S = {
     mode: "potato", filter: "All", level: "b", deck: [], pos: 0, cur: null, five: [], held: false, pstate: "ready", fuse: "60-120",
     teams: [{ name: "8A", score: 0 }, { name: "8B", score: 0 }, { name: "", score: 0 }, { name: "", score: 0 }],
-    nteams: 2, active: 0,
+    nteams: 2, active: 0, view: "setup", bid: 25, words: 25, peek: false, steal: true,
     len: 60, left: 60, running: false, endAt: 0, sound: true, timerId: null,
     theme: "midnight", custom: [null, null, null, null],
     lists: [], listsUpdated: 0, editing: null
@@ -389,6 +540,8 @@ footer .keys { margin-left: auto; }
       if (["s", "t", "b"].indexOf(d.level) > -1) S.level = d.level;
       if (["30-60", "60-120", "90-180"].indexOf(d.fuse) > -1) S.fuse = d.fuse;
       if (typeof d.sound === "boolean") S.sound = d.sound;
+      if (d.bid >= 1 && d.bid <= 99) { S.bid = Math.round(d.bid); S.words = S.bid; }
+      if (typeof d.steal === "boolean") S.steal = d.steal;
       if (d.theme && themeOf(d.theme).id === d.theme) S.theme = d.theme;
       if (d.custom && d.custom.length) d.custom.slice(0, MAXTEAMS).forEach(function (c, i) { S.custom[i] = isHex(c) ? c : null; });
       S.lists = cleanLists(d.lists);
@@ -399,7 +552,7 @@ footer .keys { margin-left: auto; }
     try {
       localStorage.setItem(SAVE, JSON.stringify({
         teams: S.teams, nteams: S.nteams, active: S.active, len: S.len, mode: S.mode, level: S.level,
-        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse
+        sound: S.sound, theme: S.theme, custom: S.custom, lists: S.lists, listsUpdated: S.listsUpdated, fuse: S.fuse, bid: S.bid, steal: S.steal
       }));
     } catch (e) { /* ignore */ }
   }
@@ -523,7 +676,7 @@ footer .keys { margin-left: auto; }
   }
   function split(s) { return String(s || "").split(/\s*,\s*/).map(function (w) { return w.trim(); }).filter(Boolean); }
   function levels() { return S.level === "b" ? ["s", "t"] : [S.level]; }
-  function bankFor(mode) { return mode === "pic" ? G.pic : mode === "char" ? G.charades : G.words; }
+  function bankFor(mode) { return mode === "pic" ? G.pic : mode === "char" ? G.charades : mode === "rule" ? (G.rule || {}) : mode === "wave" ? (G.wave || {}) : G.words; }
 
   function filtersFor(mode) {
     var cm = customMap(), out = ["All"];
@@ -591,11 +744,16 @@ footer .keys { margin-left: auto; }
     return out;
   }
   function next() {
+    fsStop();
+    S.peek = false;
+    if (S.mode === "hues") { newHues(); renderStage(false); renderFoot(); return; }
     if (S.mode === "five") {
+      S.words = S.bid;
       S.five = draw(5).map(function (x) { return { t: x.t, c: x.c, l: x.l, got: false, by: 0 }; });
       S.cur = S.five[0] || null;
     } else {
       S.cur = draw(1)[0] || null;
+      if (S.mode === "wave") newWave();
     }
     renderStage();
     renderFoot();
@@ -621,6 +779,8 @@ footer .keys { margin-left: auto; }
     $all("#level button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.level === S.level)); });
     $all("#teamsel button").forEach(function (b) { b.setAttribute("aria-pressed", String(Number(b.dataset.n) === S.nteams)); });
     $("#level").hidden = S.filter !== "All" && isCustom(S.filter);
+    $("#modeblurb").textContent = HINTS[S.mode] || "";
+    $("#wordscard").hidden = S.mode === "hues";
   }
 
   function renderFive() {
@@ -645,9 +805,20 @@ footer .keys { margin-left: auto; }
 
   function renderStage(animate) {
     paint();
-    var potato = S.mode === "potato", held = isHeld(), five = S.mode === "five";
+    var potato = S.mode === "potato", held = isHeld(), five = S.mode === "five", rule = S.mode === "rule";
     var carrying = potato && (S.pstate === "live" || S.pstate === "paused");
-    $("#upnow").textContent = teamName(S.active) + (potato ? (carrying ? " has the potato" : " starts") : " is up");
+    $("#upnow").textContent = teamName(S.active) + (potato && !carrying ? " starts" : " is up");
+    var hues = S.mode === "hues", wave = S.mode === "wave", just = S.mode === "just", special = hues || wave;
+    $("#stage").hidden = special; $("#actions").hidden = special; $("#hues").hidden = !hues; $("#wave").hidden = !wave;
+    if (special) {
+      $("#tstart").hidden = true; $("#fsbtn").hidden = true; $("#hint").hidden = true; $("#peekbtn").hidden = true;
+      $("#keys").innerHTML = hues
+        ? "<kbd>Space</kbd> hold to peek &nbsp; <kbd>Enter</kbd> next step"
+        : "<kbd>Space</kbd> hold to peek &nbsp; <kbd>←</kbd> <kbd>→</kbd> move needle &nbsp; <kbd>Enter</kbd> lock in or next";
+      renderBudget();
+      if (hues) renderHues(); else renderWave();
+      return;
+    }
     $("#word").hidden = held || five;
     $("#five").hidden = held || !five;
     $("#timesup").hidden = !held;
@@ -656,16 +827,23 @@ footer .keys { margin-left: auto; }
     $("#got").disabled = held;
     $("#got").hidden = five;
     $("#actions").classList.toggle("single", five);
-    $("#skiplabel").textContent = five ? "New 5 words" : potato ? "New word" : "Skip";
-    $("#gotlabel").textContent = potato ? "Got it, pass the potato" : "Got it";
+    $("#skiplabel").textContent = five ? "New 5 words" : potato ? "New word" : rule ? "Missed" : just ? "Pass" : "Skip";
+    $("#gotlabel").textContent = potato ? "Got it! Pass it on" : rule ? "Got it +1" : just ? "Correct +1" : "Got it";
     $("#skipkey").textContent = five ? "Space" : "N";
     $("#stage").classList.toggle("live", potato && S.pstate === "live");
     $("#stage").classList.toggle("boom", potato && S.pstate === "boom");
-    var hint = HINTS[S.mode] || "";
-    $("#hint").textContent = hint;
-    $("#hint").hidden = held || !hint;
-    $("#keys").innerHTML = five
-      ? "<kbd>1</kbd>–<kbd>5</kbd> mark a word &nbsp; <kbd>Space</kbd> new 5 &nbsp; <kbd>T</kbd> next team &nbsp; <kbd>Enter</kbd> timer"
+    $("#hint").hidden = !just;
+    $("#hint").textContent = just ? HINTS.just : "";
+    $("#peekbtn").hidden = !just;
+    $("#fsbtn").hidden = !rule || held;
+    $("#tstart").hidden = held || !!NOTIMER[S.mode];
+    renderBudget();
+    $("#keys").innerHTML = just
+      ? "<kbd>Space</kbd> hold to peek &nbsp; <kbd>G</kbd> correct &nbsp; <kbd>N</kbd> pass &nbsp; <kbd>T</kbd> switch team"
+      : rule
+      ? "<kbd>Space</kbd> start the 5 seconds &nbsp; <kbd>G</kbd> got it &nbsp; <kbd>N</kbd> missed &nbsp; <kbd>T</kbd> switch team"
+      : five
+      ? "<kbd>1</kbd>–<kbd>5</kbd> mark a word &nbsp; <kbd>Space</kbd> new 5 &nbsp; <kbd>↓</kbd> <kbd>↑</kbd> words left &nbsp; <kbd>T</kbd> next team &nbsp; <kbd>Enter</kbd> pause"
       : potato
         ? "<kbd>Space</kbd> got it, pass &nbsp; <kbd>N</kbd> new word &nbsp; <kbd>T</kbd> switch team &nbsp; <kbd>Enter</kbd> start or pause"
         : "<kbd>Space</kbd> got it &nbsp; <kbd>N</kbd> skip &nbsp; <kbd>T</kbd> next team &nbsp; <kbd>Enter</kbd> timer";
@@ -674,14 +852,13 @@ footer .keys { margin-left: auto; }
       var big = $("#bigmsg"), nx = $("#nextup"), sb = $("#startturn");
       big.classList.toggle("neutral", potato && S.pstate !== "boom");
       if (potato) {
-        var range = S.fuse.replace("-", "–");
         if (S.pstate === "ready") {
-          big.textContent = "Hot potato";
-          nx.textContent = teamName(S.active) + " starts. A secret fuse of " + range + " seconds is lit when you press start. Get your word right to pass the potato. Whoever is holding it when it blows loses the round.";
+          big.textContent = "Catchphrase";
+          nx.textContent = teamName(S.active) + " starts. Describe the word without saying it. Get it right to pass it on. Whoever is up when the buzzer goes loses the round.";
           sb.textContent = "Start round";
         } else if (S.pstate === "paused") {
           big.textContent = "Paused";
-          nx.textContent = teamName(S.active) + " still has the potato.";
+          nx.textContent = teamName(S.active) + " is still up.";
           sb.textContent = "Resume";
         } else {
           big.textContent = "BOOM!";
@@ -691,8 +868,9 @@ footer .keys { margin-left: auto; }
           sb.textContent = "Start round " + P.round;
         }
       } else {
-        big.textContent = "Time's up!";
-        nx.textContent = teamName(S.active) + " is up next. Pass the screen over when you are ready.";
+        var over = S.left <= 0;
+        big.textContent = over ? "Time's up!" : "Ready?";
+        nx.textContent = teamName(S.active) + (over ? " is up next." : " is up.") + (five ? " Set the bid below first." : "");
         sb.textContent = "Start " + teamName(S.active) + "'s turn";
       }
       return;
@@ -705,8 +883,10 @@ footer .keys { margin-left: auto; }
       return;
     }
     var w = $("#word");
-    w.textContent = S.cur.t;
-    w.dataset.size = S.cur.t.length > 40 ? "xl" : S.cur.t.length > 16 ? "l" : "m";
+    var shown = just && !S.peek ? "?" : S.cur.t;
+    w.textContent = shown;
+    w.dataset.size = shown.length > 40 ? "xl" : shown.length > 16 ? "l" : "m";
+    w.classList.toggle("prompt", rule);
     if (animate !== false) { w.classList.remove("pop"); void w.offsetWidth; w.classList.add("pop"); }
     $("#meta").textContent = S.cur.k
       ? (S.mode === "taboo" ? "Taboo · " : "") + S.cur.c
@@ -725,6 +905,7 @@ footer .keys { margin-left: auto; }
   }
 
   function renderFoot() {
+    if (S.mode === "hues") { $("#left").textContent = ""; return; }
     var left = Math.max(0, S.deck.length - S.pos), total = S.deck.length;
     var unit = S.mode === "taboo" ? "cards" : (S.mode === "catch" || S.mode === "potato" || S.mode === "five") ? "words" : "prompts";
     $("#left").textContent = left + " of " + total + " " + unit + " left in this deck";
@@ -733,35 +914,41 @@ footer .keys { margin-left: auto; }
   function buildTeams() {
     for (var i = 0; i < MAXTEAMS; i++) {
       $("#t" + i).innerHTML =
-        '<input id="name' + i + '" type="text" maxlength="14" placeholder="Team ' + (i + 1) + '" aria-label="Team ' + (i + 1) + ' name" autocomplete="off">' +
-        '<div class="score" id="score' + i + '" aria-live="polite">0</div>' +
-        '<div class="team-row">' +
+        '<span class="tn" id="pn' + i + '"></span>' +
+        '<span class="score" id="score' + i + '" aria-live="polite">0</span>' +
+        '<span class="adj">' +
           '<button class="step" type="button" data-act="minus" data-i="' + i + '" aria-label="Subtract a point">−</button>' +
-          '<button class="up-btn" type="button" data-act="up" data-i="' + i + '" id="up' + i + '">Make up</button>' +
           '<button class="step" type="button" data-act="plus" data-i="' + i + '" aria-label="Add a point">+</button>' +
-        '</div>';
+        '</span>';
       $("#name" + i).value = S.teams[i].name;
     }
   }
   function renderTeams() {
-    $("#board").className = "board n" + S.nteams;
+    $("#board").className = "scorebar n" + S.nteams;
     for (var i = 0; i < MAXTEAMS; i++) {
       var on = S.active === i, shown = i < S.nteams;
       $("#t" + i).hidden = !shown;
-      $("#pk" + i).hidden = !shown;
+      $("#trow" + i).hidden = !shown;
+      $("#pn" + i).textContent = teamName(i);
       $("#score" + i).textContent = S.teams[i].score;
+      $("#rs" + i).textContent = "Score " + S.teams[i].score;
       $("#t" + i).classList.toggle("active", on);
-      $("#up" + i).textContent = on ? "Up now" : "Make up";
     }
   }
 
   function fmt(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
   function renderTimer() {
-    var potato = S.mode === "potato";
-    $("#bar").hidden = potato;
-    $("#seg").hidden = potato;
+    var potato = S.mode === "potato", rule = !!NOTIMER[S.mode];
+    $("#timercard").hidden = rule;
+    $("#optcard").hidden = S.mode !== "wave";
+    $all("#stealrow button").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.steal === "1") === S.steal)); });
+    $("#bidrow").hidden = S.mode !== "five";
+    if (document.activeElement !== $("#bidin")) $("#bidin").value = S.bid;
+    $("#bar").hidden = potato || rule;
+    $("#seg").hidden = potato || rule;
     $("#fuseseg").hidden = !potato;
     $("#fusenote").hidden = !potato;
+    $("#clock").hidden = rule;
     var clock = $("#clock");
     clock.classList.toggle("round", potato);
     if (potato) {
@@ -778,7 +965,7 @@ footer .keys { margin-left: auto; }
       clock.classList.toggle("low", low);
       $("#bar").classList.toggle("low", low);
       $("#barfill").style.width = (S.len ? (S.left / S.len) * 100 : 0) + "%";
-      $("#tstart").textContent = S.held ? "Start turn" : S.running ? "Pause" : (S.left < S.len ? "Resume" : "Start timer");
+      $("#tstart").textContent = S.running ? "Pause" : "Resume";
       $all("#seg button").forEach(function (b) {
         b.setAttribute("aria-pressed", String(Number(b.dataset.len) === S.len));
         b.disabled = S.running;
@@ -805,7 +992,25 @@ footer .keys { margin-left: auto; }
     });
     renderSyncNote();
   }
-  function renderAll() { renderFilters(); renderStage(false); renderFoot(); renderTeams(); renderTimer(); renderLists(); }
+  function renderView() {
+    var play = S.view === "play";
+    $("#setup").hidden = play;
+    $("#play").hidden = !play;
+    document.body.dataset.view = S.view;
+    document.body.dataset.mode = S.mode;
+  }
+  function renderBudget() {
+    var on = S.mode === "five";
+    $("#budget").hidden = !on;
+    if (!on) return;
+    var held = isHeld();
+    $("#bnum").textContent = S.words;
+    $("#bnum").classList.toggle("low", S.words <= 5);
+    $("#blab").textContent = S.words <= 0 ? "Out of words" : "Words left";
+    $("#bidnum").textContent = S.bid;
+    ["bminus1", "bminus5", "bplus1"].forEach(function (id) { $("#" + id).disabled = held; });
+  }
+  function renderAll() { renderView(); renderFilters(); renderStage(false); renderFoot(); renderTeams(); renderTimer(); renderLists(); }
 
   /* ---------- audio ---------- */
   var ctx = null;
@@ -868,7 +1073,250 @@ footer .keys { margin-left: auto; }
   }
   function resetTimer() {
     if (S.mode === "potato") { abortPotato(); renderAll(); return; }
-    pauseTimer(); S.left = S.len; S.held = false; renderStage(false); renderTimer();
+    if (NOTIMER[S.mode]) { fsStop(); if (S.mode !== "rule") next(); return; }
+    pauseTimer(); S.left = S.len; S.held = true; renderAll();
+  }
+
+  /* ---------- words-left counter (25 Words) ---------- */
+  function useWords(n) {
+    if (S.mode !== "five" || isHeld()) return;
+    S.words = Math.min(99, Math.max(0, S.words - n));
+    renderBudget();
+  }
+  function setBid(n) {
+    n = Math.round(Number(n));
+    if (!(n >= 1)) n = 1;
+    S.bid = Math.min(99, n);
+    S.words = S.bid;
+    save(); renderBudget(); renderTimer();
+  }
+
+  /* ---------- 5 Second Rule ---------- */
+  var F = { id: null, endAt: 0, state: "idle", last: 6 };
+  function tone(freq, dur, type, vol) {
+    if (!S.sound) return;
+    ensureAudio();
+    if (!ctx) return;
+    try {
+      var o = ctx.createOscillator(), g = ctx.createGain(), at = ctx.currentTime;
+      o.type = type || "sine"; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(vol || 0.25, at + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(at); o.stop(at + dur + 0.02);
+    } catch (e) { /* ignore */ }
+  }
+  function fsRender() {
+    var btn = $("#fsbtn");
+    if (!btn) return;
+    btn.dataset.state = F.state;
+    if (F.state === "run") {
+      $("#fsnum").textContent = Math.max(0, Math.ceil((F.endAt - Date.now()) / 1000));
+      $("#fslab").textContent = "Go!";
+    } else if (F.state === "done") {
+      $("#fsnum").textContent = "0";
+      $("#fslab").textContent = "Time! Tap to try again";
+    } else {
+      $("#fsnum").textContent = "5";
+      $("#fslab").textContent = "Tap to start";
+    }
+  }
+  function fsStop() { clearInterval(F.id); F.id = null; F.state = "idle"; fsRender(); }
+  function fsTick() {
+    var now = Date.now(), rem = Math.max(0, Math.ceil((F.endAt - now) / 1000));
+    if (now >= F.endAt) {
+      clearInterval(F.id); F.id = null; F.state = "done";
+      tone(160, 0.6, "sawtooth", 0.35);
+    } else if (rem !== F.last) {
+      F.last = rem;
+      tone(rem === 1 ? 1100 : 800, 0.12, "square", 0.12);
+    }
+    fsRender();
+  }
+  function fsStart() {
+    if (S.mode !== "rule" || S.view !== "play") return;
+    if (F.state === "run") return;
+    if (F.state === "done") return fsStop();
+    ensureAudio();
+    F.state = "run"; F.endAt = Date.now() + 5000; F.last = 6;
+    clearInterval(F.id);
+    F.id = setInterval(fsTick, 100);
+    fsTick();
+  }
+
+  /* ---------- screens ---------- */
+  function startGame() {
+    ensureAudio();
+    fsStop();
+    S.words = S.bid;
+    if (S.mode === "potato") abortPotato();
+    else if (NOTIMER[S.mode]) { pauseTimer(); S.held = false; }
+    else { pauseTimer(); S.held = true; S.left = S.len; }
+    S.view = "play"; S.peek = false;
+    document.body.classList.remove("editing");
+    $("#editscores").textContent = "Fix scores";
+    $("#more").hidden = true;
+    $("#morebtn").setAttribute("aria-expanded", "false");
+    next();
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+  function toSetup() {
+    if (S.mode === "potato") abortPotato();
+    pauseTimer(); S.held = false; fsStop();
+    S.view = "setup"; S.peek = false;
+    document.body.classList.remove("editing");
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- hold to peek ---------- */
+  function setPeek(v) {
+    if (S.peek === v || S.view !== "play") return;
+    S.peek = v;
+    if (S.mode === "just") renderStage(false);
+    else if (S.mode === "hues") renderHues();
+    else if (S.mode === "wave") renderWave();
+  }
+
+  /* ---------- Hues and Clues ---------- */
+  var HROWS = 16, HCOLS = 30, HL = "ABCDEFGHIJKLMNOP";
+  var H = { target: [0, 0], guess: [null, null, null, null], phase: 1, note: "" };
+  var hcells = [];
+  function hueColor(r, c) { var sat = r < 3 ? 50 + r * 12 : 82; return "hsl(" + (c * 12) + "," + sat + "%," + (90 - r * 4.8) + "%)"; }
+  function hueName(r, c) { return HL.charAt(r) + (c + 1); }
+  function huesBuild() {
+    var g = $("#hgrid"), r, c;
+    g.textContent = "";
+    g.appendChild(document.createElement("span"));
+    for (c = 0; c < HCOLS; c++) { var h = document.createElement("span"); h.className = "hlab"; h.textContent = String(c + 1); g.appendChild(h); }
+    for (r = 0; r < HROWS; r++) {
+      hcells[r] = [];
+      var rl = document.createElement("span"); rl.className = "hlab"; rl.textContent = HL.charAt(r); g.appendChild(rl);
+      for (c = 0; c < HCOLS; c++) {
+        var d = document.createElement("div");
+        d.className = "hc"; d.dataset.r = String(r); d.dataset.c = String(c);
+        d.style.background = hueColor(r, c);
+        g.appendChild(d); hcells[r][c] = d;
+      }
+    }
+  }
+  function newHues() {
+    H.target = [Math.floor(Math.random() * HROWS), Math.floor(Math.random() * HCOLS)];
+    H.guess = [null, null, null, null]; H.phase = 1; H.note = "";
+    S.active = 0;
+  }
+  function placeGuess(r, c) {
+    if (H.phase === 3) return;
+    H.guess[S.active] = [r, c];
+    S.active = nextTeam();
+    renderTeams(); renderStage(false);
+  }
+  function huesNext() {
+    if (H.phase === 1) { H.phase = 2; renderHues(); return; }
+    if (H.phase === 2) {
+      var parts = [];
+      for (var i = 0; i < S.nteams; i++) {
+        var g = H.guess[i];
+        if (!g) continue;
+        var d = Math.max(Math.abs(g[0] - H.target[0]), Math.abs(g[1] - H.target[1]));
+        var pts = d === 0 ? 3 : d === 1 ? 2 : d === 2 ? 1 : 0;
+        S.teams[i].score += pts;
+        parts.push(teamName(i) + " +" + pts);
+      }
+      H.note = parts.length ? parts.join("  ·  ") : "No markers were placed.";
+      H.phase = 3; save(); renderTeams(); renderHues();
+      return;
+    }
+    next();
+  }
+  function renderHues() {
+    var t = H.target, rev = H.phase === 3, r, c;
+    for (r = 0; r < HROWS; r++) for (c = 0; c < HCOLS; c++) { hcells[r][c].textContent = ""; hcells[r][c].classList.remove("tgt"); }
+    var count = {};
+    for (var i = 0; i < S.nteams; i++) if (H.guess[i]) { var k = H.guess[i][0] + "," + H.guess[i][1]; count[k] = (count[k] || 0) + 1; }
+    for (i = 0; i < S.nteams; i++) {
+      var g = H.guess[i];
+      if (!g) continue;
+      var mk = document.createElement("span");
+      mk.className = "mk " + (count[g[0] + "," + g[1]] === 1 ? "solo" : "p" + i);
+      mk.textContent = String(i + 1);
+      mk.style.background = "var(--t" + i + ")"; mk.style.color = "var(--t" + i + "-ink)";
+      hcells[g[0]][g[1]].appendChild(mk);
+    }
+    var show = S.peek || rev;
+    if (show) hcells[t[0]][t[1]].classList.add("tgt");
+    $("#hswatch").hidden = !show;
+    $("#hsw").style.background = hueColor(t[0], t[1]);
+    $("#hsl").textContent = hueName(t[0], t[1]);
+    $("#hphase").textContent = ["Clue 1 · one word", "Clue 2 · two words", "Result"][H.phase - 1];
+    $("#hnote").textContent = H.phase === 3 ? H.note
+      : "Tap a square to place " + teamName(S.active) + "'s marker. Tap a team below to switch." + (H.phase === 2 ? " You can move your marker." : "");
+    $("#hnext").textContent = H.phase === 1 ? "Next: two-word clue" : H.phase === 2 ? "Reveal" : "Next colour";
+  }
+
+  /* ---------- Wavelength ---------- */
+  var W = { target: 90, needle: 90, phase: "guess", note: "", stealer: 0, card: { l: "", r: "" }, drag: false };
+  var WCX = 220, WCY = 230, WR = 200;
+  function wpt(deg, r) { var a = deg * Math.PI / 180; return [WCX - r * Math.cos(a), WCY - r * Math.sin(a)]; }
+  function wedge(a1, a2, col) {
+    var p1 = wpt(a1, WR), p2 = wpt(a2, WR);
+    return '<path d="M ' + WCX + ' ' + WCY + ' L ' + p1[0].toFixed(1) + ' ' + p1[1].toFixed(1) + ' A ' + WR + ' ' + WR + ' 0 0 1 ' + p2[0].toFixed(1) + ' ' + p2[1].toFixed(1) + ' Z" fill="' + col + '"/>';
+  }
+  function newWave() {
+    W.target = 12 + Math.random() * 156; W.needle = 90; W.phase = "guess"; W.note = ""; W.stealer = nextTeam();
+    var parts = String(S.cur ? S.cur.t : "Cold|Hot").split("|");
+    W.card = { l: parts[0].trim(), r: (parts[1] || "").trim() };
+  }
+  function wavePts(d) { return d <= 4 ? 4 : d <= 10 ? 3 : d <= 16 ? 2 : 0; }
+  function waveReveal(choice) {
+    var d = Math.abs(W.needle - W.target), pts = wavePts(d);
+    var msg = teamName(S.active) + " scores " + pts + ".";
+    S.teams[S.active].score += pts;
+    if (choice) {
+      var ok = choice === "left" ? W.target < W.needle : W.target > W.needle;
+      if (ok) { S.teams[W.stealer].score += 1; msg += " " + teamName(W.stealer) + " steals 1."; }
+      else msg += " " + teamName(W.stealer) + " guessed the wrong side.";
+    }
+    W.note = msg; W.phase = "reveal"; save(); renderTeams(); renderWave();
+  }
+  function waveGo() {
+    if (W.phase === "reveal") { S.active = nextTeam(); next(); return; }
+    if (W.phase !== "guess") return;
+    var d = Math.abs(W.needle - W.target);
+    W.stealer = nextTeam();
+    if (S.steal && S.nteams > 1 && d > 4) { W.phase = "steal"; renderWave(); }
+    else waveReveal(null);
+  }
+  function nudge(n) { if (W.phase !== "guess") return; W.needle = Math.max(0, Math.min(180, W.needle + n)); renderWave(); }
+  function needleFromPointer(e) {
+    var svg = $("#wsvg"), r = svg.getBoundingClientRect();
+    var x = (e.clientX - r.left) / r.width * 440, y = (e.clientY - r.top) / r.height * 250;
+    var phi = Math.atan2(WCY - y, x - WCX) * 180 / Math.PI, deg;
+    if (phi < 0) deg = x < WCX ? 0 : 180; else deg = 180 - phi;
+    W.needle = Math.round(Math.max(0, Math.min(180, deg)) * 2) / 2;
+    renderWave();
+  }
+  function renderWave() {
+    var show = S.peek || W.phase === "reveal", d, a, b;
+    var svg = '<path d="M 20 230 A 200 200 0 0 1 420 230 Z" fill="var(--panel)" stroke="var(--line)" stroke-width="3"/>';
+    if (show) svg += wedge(W.target - 16, W.target + 16, "#ffd166") + wedge(W.target - 10, W.target + 10, "#ff9f1c") + wedge(W.target - 4, W.target + 4, "#ef476f");
+    for (d = 0; d <= 180; d += 15) { a = wpt(d, 200); b = wpt(d, 188); svg += '<line x1="' + a[0].toFixed(1) + '" y1="' + a[1].toFixed(1) + '" x2="' + b[0].toFixed(1) + '" y2="' + b[1].toFixed(1) + '" stroke="var(--muted)" stroke-width="2"/>'; }
+    var tip = wpt(W.needle, 188);
+    svg += '<line x1="' + WCX + '" y1="' + WCY + '" x2="' + tip[0].toFixed(1) + '" y2="' + tip[1].toFixed(1) + '" stroke="var(--team)" stroke-width="8" stroke-linecap="round"/><circle cx="' + WCX + '" cy="' + WCY + '" r="16" fill="var(--team)"/>';
+    $("#wsvg").innerHTML = svg;
+    $("#wl").textContent = W.card.l; $("#wr").textContent = W.card.r;
+    var ph = W.phase;
+    $("#wphase").textContent = ph === "reveal" ? "Result" : ph === "steal" ? teamName(W.stealer) + " steals?" : teamName(S.active) + " guesses";
+    $("#wnote").textContent = ph === "reveal" ? W.note + "  Red 4 · orange 3 · yellow 2."
+      : ph === "steal" ? "Is the target left or right of the needle?"
+      : "Psychic: hold to peek, then give a clue for this spectrum. Drag the needle or use ◀ ▶.";
+    $("#wctl").hidden = ph === "steal";
+    $("#wsteal").hidden = ph !== "steal";
+    $("#wstealtxt").textContent = teamName(W.stealer) + ": which side of the needle is the target on?";
+    $("#wleft").disabled = ph !== "guess"; $("#wright").disabled = ph !== "guess";
+    $("#wgo").textContent = ph === "reveal" ? "Next round" : "Lock in";
   }
 
   /* ---------- hot potato (Catchphrase) ---------- */
@@ -969,11 +1417,16 @@ footer .keys { margin-left: auto; }
     }
     if (S.held || S.mode === "five") return;
     S.teams[S.active].score += 1;
+    if (S.mode === "rule" || S.mode === "just") S.active = nextTeam();
     save();
     renderTeams();
     next();
   }
-  function skip() { if (!isHeld()) next(); }
+  function skip() {
+    if (isHeld()) return;
+    if (S.mode === "rule" || S.mode === "just") { S.active = nextTeam(); renderTeams(); }
+    next();
+  }
   function toggleFive(i) {
     if (S.held || S.mode !== "five" || !S.five[i]) return;
     var it = S.five[i];
@@ -999,7 +1452,7 @@ footer .keys { margin-left: auto; }
   function setMode(m) {
     if (!MODES[m] || m === S.mode) return;
     if (S.mode === "potato") abortPotato();
-    pauseTimer(); S.held = false; S.left = S.len;
+    pauseTimer(); S.held = false; S.left = S.len; fsStop();
     S.mode = m; S.filter = "All"; S.cur = null; S.five = [];
     if (m === "potato") { S.pstate = "ready"; S.active = P.starter; }
     buildDeck(); save(); renderFilters(); next(); renderAll();
@@ -1020,7 +1473,7 @@ footer .keys { margin-left: auto; }
     if (!name) { msg.textContent = "Give the list a name."; return; }
     var p = parseList(text);
     if (!p.words.length) { msg.textContent = "Add at least one word."; return; }
-    var builtin = Object.keys(G.words).concat(Object.keys(G.pic), Object.keys(G.charades), ["All"]);
+    var builtin = Object.keys(G.words).concat(Object.keys(G.pic), Object.keys(G.charades), Object.keys(G.rule || {}), Object.keys(G.wave || {}), ["All"]);
     var lower = name.toLowerCase();
     if (builtin.some(function (b) { return b.toLowerCase() === lower; })) name = name + " (mine)";
     var clash = S.lists.some(function (l) { return l.name.toLowerCase() === name.toLowerCase() && l.id !== S.editing; });
@@ -1081,6 +1534,7 @@ footer .keys { margin-left: auto; }
       S.theme = btn.dataset.theme; S.custom = [null, null, null, null];
       save(); paint(); renderThemes(); renderFive(); return;
     }
+    if (btn.dataset.steal) { S.steal = btn.dataset.steal === "1"; save(); return renderTimer(); }
     if (btn.dataset.fuse) {
       if (S.pstate === "live" || S.pstate === "paused") return;
       S.fuse = btn.dataset.fuse; save();
@@ -1098,7 +1552,34 @@ footer .keys { margin-left: auto; }
       if (btn.dataset.act === "minus") S.teams[i].score = Math.max(0, S.teams[i].score - 1);
       save(); return renderTeams();
     }
+    if (btn.dataset.reset) {
+      if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.classList.add("sure"); btn.textContent = "Tap again to reset"; clearTimeout(sureTimer); sureTimer = setTimeout(function () { btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores"; }, 3000); return; }
+      btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores";
+      S.teams.forEach(function (t) { t.score = 0; });
+      P.round = 1;
+      S.five.forEach(function (it) { it.got = false; });
+      save(); renderTeams(); if (S.mode === "five") renderFive();
+      return;
+    }
     switch (btn.id) {
+      case "startgame": return startGame();
+      case "hnext": return huesNext();
+      case "wleft": return nudge(-3);
+      case "wright": return nudge(3);
+      case "wgo": return waveGo();
+      case "wstealL": return waveReveal("left");
+      case "wstealR": return waveReveal("right");
+      case "tosetup": return toSetup();
+      case "morebtn": var mo = $("#more").hidden; $("#more").hidden = !mo; btn.setAttribute("aria-expanded", String(mo)); return;
+      case "editscores": var ed = document.body.classList.toggle("editing"); btn.textContent = ed ? "Done fixing" : "Fix scores"; return;
+      case "switch": return setActive(nextTeam());
+      case "fsbtn": return fsStart();
+      case "bminus1": return useWords(1);
+      case "bminus5": return useWords(5);
+      case "bplus1": return useWords(-1);
+      case "bres": S.words = S.bid; return renderBudget();
+      case "bidminus": return setBid(S.bid - 1);
+      case "bidplus": return setBid(S.bid + 1);
       case "got": return gotIt();
       case "skip": return skip();
       case "startturn": return S.mode === "potato" ? toggleTimer() : startTurn();
@@ -1106,14 +1587,6 @@ footer .keys { margin-left: auto; }
       case "treset": return resetTimer();
       case "tsound": S.sound = !S.sound; save(); renderTimer(); if (S.sound) ensureAudio(); return;
       case "reshuffle": buildDeck(); return next();
-      case "resetscores":
-        if (!btn.dataset.sure) { btn.dataset.sure = "1"; btn.classList.add("sure"); btn.textContent = "Tap again to reset"; clearTimeout(sureTimer); sureTimer = setTimeout(function () { btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores"; }, 3000); return; }
-        btn.dataset.sure = ""; btn.classList.remove("sure"); btn.textContent = "Reset scores";
-        S.teams.forEach(function (t) { t.score = 0; });
-        P.round = 1;
-        S.five.forEach(function (it) { it.got = false; });
-        save(); renderTeams(); if (S.mode === "five") renderFive();
-        return;
       case "lsave": return saveList();
       case "lcancel": resetForm(); $("#lmsg").textContent = ""; return;
       case "listbtn":
@@ -1138,27 +1611,81 @@ footer .keys { margin-left: auto; }
 
   document.addEventListener("input", function (e) {
     var id = e.target.id || "", m = /^name([0-3])$/.exec(id), c = /^c([0-3])$/.exec(id);
-    if (m) { S.teams[Number(m[1])].name = e.target.value; save(); $("#upnow").textContent = teamName(S.active) + " is up"; return; }
+    if (m) { S.teams[Number(m[1])].name = e.target.value; save(); renderTeams(); renderStage(false); return; }
+    if (id === "bidin") { var v = parseInt(e.target.value, 10); if (v >= 1) { S.bid = Math.min(99, v); S.words = S.bid; save(); renderBudget(); } return; }
     if (c) { S.custom[Number(c[1])] = e.target.value; save(); paint(); renderFive(); }
   });
 
   document.addEventListener("keydown", function (e) {
+    if (S.view !== "play") return;
     if (e.metaKey || e.ctrlKey || e.altKey) return;
     var tag = (e.target.tagName || "").toUpperCase();
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
     var k = e.key;
     if ((k === " " || k === "Enter") && tag === "BUTTON") return; /* let a focused button act */
+    if (S.mode === "just" || S.mode === "hues" || S.mode === "wave") {
+      if (k === " ") { e.preventDefault(); if (!e.repeat) setPeek(true); return; }
+    }
+    if (S.mode === "hues") {
+      if (k === "Enter") { e.preventDefault(); huesNext(); }
+      else if (k === "t" || k === "T") setActive(nextTeam());
+      return;
+    }
+    if (S.mode === "wave") {
+      if (k === "ArrowLeft") { e.preventDefault(); nudge(e.shiftKey ? -10 : -2); }
+      else if (k === "ArrowRight") { e.preventDefault(); nudge(e.shiftKey ? 10 : 2); }
+      else if (k === "Enter") { e.preventDefault(); waveGo(); }
+      return;
+    }
+    if (S.mode === "just") {
+      if (k === "g" || k === "G") gotIt();
+      else if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); skip(); }
+      else if (k === "t" || k === "T") setActive(nextTeam());
+      return;
+    }
+    if (S.mode === "rule") {
+      if (k === " " || k === "Enter") { e.preventDefault(); fsStart(); }
+      else if (k === "g" || k === "G") gotIt();
+      else if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); skip(); }
+      else if (k === "t" || k === "T") setActive(nextTeam());
+      return;
+    }
     if (k === " ") { e.preventDefault(); if (S.mode === "five") skip(); else gotIt(); }
     else if (S.mode === "five" && /^[1-5]$/.test(k)) { toggleFive(Number(k) - 1); }
+    else if (S.mode === "five" && k === "ArrowDown") { e.preventDefault(); useWords(1); }
+    else if (S.mode === "five" && k === "ArrowUp") { e.preventDefault(); useWords(-1); }
     else if (k === "n" || k === "N" || k === "ArrowRight") { e.preventDefault(); skip(); }
     else if (k === "t" || k === "T") { setActive(nextTeam()); }
     else if (k === "Enter" || k === "p" || k === "P") { e.preventDefault(); toggleTimer(); }
   });
 
+  document.addEventListener("keyup", function (e) { if (e.key === " ") setPeek(false); });
+  document.addEventListener("pointerdown", function (e) {
+    var b = e.target.closest ? e.target.closest(".peek") : null;
+    if (b) { e.preventDefault(); setPeek(true); }
+  });
+  ["pointerup", "pointercancel"].forEach(function (ev) { document.addEventListener(ev, function () { setPeek(false); }); });
+  window.addEventListener("blur", function () { setPeek(false); });
+  document.addEventListener("contextmenu", function (e) { if (e.target.closest && e.target.closest(".peek")) e.preventDefault(); });
+  document.addEventListener("click", function (e) {
+    if (S.view !== "play" || S.mode === "wave" || e.target.closest("button")) return;
+    var t = e.target.closest(".team");
+    if (t) setActive(Number(t.id.slice(1)));
+  });
+  $("#hgrid").addEventListener("click", function (e) {
+    var cell = e.target.closest(".hc");
+    if (cell) placeGuess(Number(cell.dataset.r), Number(cell.dataset.c));
+  });
+  var wsvg = $("#wsvg");
+  wsvg.addEventListener("pointerdown", function (e) { if (W.phase !== "guess") return; W.drag = true; try { wsvg.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } needleFromPointer(e); });
+  wsvg.addEventListener("pointermove", function (e) { if (W.drag) needleFromPointer(e); });
+  ["pointerup", "pointercancel"].forEach(function (ev) { wsvg.addEventListener(ev, function () { W.drag = false; }); });
+
   /* ---------- start ---------- */
   load();
   if (!document.fullscreenEnabled) $("#fs").hidden = true;
   buildTeams();
+  huesBuild();
   renderThemes();
   buildDeck();
   next();
