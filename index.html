@@ -766,7 +766,13 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
   }
   function split(s) { return String(s || "").split(/\s*,\s*/).map(function (w) { return w.trim(); }).filter(Boolean); }
   function levels() { return S.level === "b" ? ["s", "t"] : [S.level]; }
-  function bankFor(mode) { return mode === "pic" ? G.pic : mode === "char" ? G.charades : mode === "rule" ? (G.rule || {}) : mode === "wave" ? (G.wave || {}) : G.words; }
+  function bankFor(mode) { return mode === "pic" ? G.pic : mode === "char" ? G.charades : mode === "rule" ? (G.rule || {}) : mode === "wave" ? (G.wave || {}) : wordBank(mode); }
+  function wordBank(mode) {
+    var out = {};
+    Object.keys(G.words).forEach(function (k) { if (G.words[k].skip !== mode) out[k] = G.words[k]; });
+    if (mode === "five" && G.five) Object.keys(G.five).forEach(function (k) { out[k] = G.five[k]; });
+    return out;
+  }
 
   function filtersFor(mode) {
     var cm = customMap(), out = ["All"];
@@ -1705,7 +1711,7 @@ body[data-mode="taboo"] .adj, body[data-mode="pic"] .adj, body[data-mode="char"]
     if (!name) { msg.textContent = "Give the list a name."; return; }
     var p = parseList(text);
     if (!p.words.length) { msg.textContent = "Add at least one word."; return; }
-    var builtin = Object.keys(G.words).concat(Object.keys(G.pic), Object.keys(G.charades), Object.keys(G.rule || {}), Object.keys(G.wave || {}), ["All"]);
+    var builtin = Object.keys(G.words).concat(Object.keys(G.pic), Object.keys(G.charades), Object.keys(G.rule || {}), Object.keys(G.wave || {}), Object.keys(G.five || {}), ["All"]);
     var lower = name.toLowerCase();
     if (builtin.some(function (b) { return b.toLowerCase() === lower; })) name = name + " (mine)";
     var clash = S.lists.some(function (l) { return l.name.toLowerCase() === name.toLowerCase() && l.id !== S.editing; });
